@@ -32,9 +32,12 @@ window.CONFIG = {
   estilingue_forca: { value: 3300, min: 1500, max: 5000, step: 100 }, // força extra do puxão máximo
   estilingue_puxao: { value: 160, min: 100, max: 420, step: 10 },     // quanto precisa puxar para a força máxima (px); a bola fica a essa distância + 60 do fundo
   mira_sensibilidade: { value: 0.5, min: 0.2, max: 1, step: 0.05 },   // quanto o puxão de lado desvia a bola (era 1)
-  basquete_angulo: { value: 60, min: 40, max: 72, step: 1 },       // ângulo do arremesso (graus): mais alto = arco mais alto
-  basquete_vmin: { value: 900, min: 600, max: 1200, step: 10 },    // velocidade com puxão mínimo
-  basquete_vmax: { value: 1450, min: 1000, max: 1800, step: 10 },  // velocidade com puxão máximo
+  basquete_angulo: { value: 72, min: 40, max: 80, step: 1 },       // ângulo do arremesso (graus): mais alto = arco mais alto
+  basquete_vmin: { value: 1200, min: 600, max: 1400, step: 10 },    // velocidade com puxão mínimo
+  basquete_vmax: { value: 1480, min: 1000, max: 1800, step: 10 },  // velocidade com puxão máximo
+  basquete_mira: { value: 1, min: 0.4, max: 1.6, step: 0.05 },      // quanto o puxão de lado desvia a bola no basquete
+  basquete_lado: { value: 120, min: 60, max: 180, step: 10 },       // distância (px) da bola nas posições esquerda/direita
+  basquete_cesta_move: { value: 80, min: 0, max: 150, step: 10 },   // quanto a cesta se move de lado (depois de 3 cestas)
   basquete_folga: { value: 160, min: 120, max: 500, step: 10 },       // quão alto acima do aro ainda vale cesta
   goleiro_alcance: { value: 70, min: 30, max: 160, step: 5 },         // até onde o goleiro se inclina (fica no chão; era 95)
   goleiro_esperteza: { value: 0.35, min: 0, max: 0.9, step: 0.05 },   // chance de adivinhar o lado (era 0.5)

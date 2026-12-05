@@ -391,7 +391,7 @@ canvas.main,#frame,#bStage,#blStage{box-shadow:0 0 0 4px var(--ol),0 9px 0 var(-
   transform:translateX(140%);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 #mascot.on{transform:none}
 #mascot .owl{width:78px;height:85px;filter:drop-shadow(0 6px 0 rgba(27,19,64,.35))}
-#mascot .bubble{max-width:min(250px,62vw);background:#fff;color:#2b2160;font-family:var(--display);font-size:19px;line-height:1.15;padding:10px 14px 8px;border-radius:20px;border:3px solid var(--ol);
+#mascot .bubble{display:none!important;max-width:min(250px,62vw);background:#fff;color:#2b2160;font-family:var(--display);font-size:19px;line-height:1.15;padding:10px 14px 8px;border-radius:20px;border:3px solid var(--ol);
   box-shadow:0 5px 0 var(--ol);margin-top:18px;position:relative}
 #mascot .bubble::before{content:"";position:absolute;right:-18px;top:16px;border:8px solid transparent;border-left:10px solid var(--ol)}
 #mascot.talk .beak-low{animation:beak .22s ease-in-out infinite alternate}
@@ -2871,29 +2871,29 @@ function SportGame(kind){
       {n:'baixa',rimH:335,RIM:62,board:'#fff3bf',edge:'#f08c00',shape:'round'},{n:'mini',rimH:400,RIM:46,board:'#e5dbff',edge:'#7048e8',shape:'rect'},
       {n:'estrela',rimH:420,RIM:54,board:'#ffe066',edge:'#e67700',shape:'star'},{n:'larga',rimH:370,RIM:72,board:'#d3f9d8',edge:'#2b8a3e',shape:'round'}];
     let lastSpot=1,lastHoop=0;
-    S.reset=()=>{let sp;do{sp=Math.floor(Math.random()*3);}while(sp===lastSpot&&Math.random()<.7);lastSpot=sp;S.rest[0]=300+(sp-1)*150;
+    S.reset=()=>{let sp;do{sp=Math.floor(Math.random()*3);}while(sp===lastSpot&&Math.random()<.7);lastSpot=sp;S.rest[0]=300+(sp-1)*tune.basquete_lado;
       let hi;do{hi=Math.floor(Math.random()*HOOPS.length);}while(hi===lastHoop);lastHoop=hi;S.hoop=HOOPS[hi];S.rimH=S.hoop.rimH;S.RIM=S.hoop.RIM;
       S.state='ready';S.ball={x:0,h:0,z:0,sx:S.rest[0],sy:S.rest[1],rot:0,held:false};};
     S.canGrab=(x,y)=>S.state==='ready'&&y>LH*.55;
     S.move=(x,y)=>{S.ball.held=true;S.ball.sx=Math.max(60,Math.min(540,x));S.ball.sy=Math.max(LH*.6,Math.min(LH-60,y));};
     S.release=g=>{const b=S.ball;b.held=false;
       if(g.vy>-150||g.speed<500){S.reset();sayMsg(g.vy>-150?'Para cima!':'Mais forte!','#ffd43b');return;}
-      const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy));const LB=bLaunch(up);b.T=LB.T;b.vh=LB.vh;b.vz=LB.vz;b.x0=(b.sx-300)/U;b.vx=tan*230*tune.mira_sensibilidade/b.T;b.curve=g.curve*500;b.x=b.x0;b.h=S.h0;b.z=0;b.t=0;b.crossed=false;b.vr=tan*6+3;
+      const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy));const LB=bLaunch(up);b.T=LB.T;b.vh=LB.vh;b.vz=LB.vz;b.x0=(b.sx-300)/U;b.vx=tan*230*tune.basquete_mira/b.T;b.curve=g.curve*500;b.x=b.x0;b.h=S.h0;b.z=0;b.t=0;b.crossed=false;b.vr=tan*6+3;
       S.state='fly';tone(300,0,.08,'triangle',.07);};
     /* arremesso em ângulo fixo e alto (tune.basquete_angulo): o puxão só muda a velocidade.
        Puxão médio (~60%) cai na cesta; puxão máximo passa um pouco (bate na tabela). Distância até o aro = 600 un. */
     function bLaunch(up){const f=Math.max(0,Math.min(1,(up-1100)/tune.estilingue_forca)),a=tune.basquete_angulo*Math.PI/180,
       v=tune.basquete_vmin+f*(tune.basquete_vmax-tune.basquete_vmin),vz=v*Math.cos(a)/600;return{vz,vh:v*Math.sin(a),T:1/vz};}
-    S.predict=g=>{const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy)),LB=bLaunch(up),vh=LB.vh,x0=(S.rest[0]-300)/U,vx=tan*230*tune.mira_sensibilidade/LB.T,out=[];
+    S.predict=g=>{const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy)),LB=bLaunch(up),vh=LB.vh,x0=(S.rest[0]-300)/U,vx=tan*230*tune.basquete_mira/LB.T,out=[];
       for(let t=0;t<2;t+=.035){const h=S.h0+vh*t-700*t*t,z=t*LB.vz;if(z>1.1)break;if(h<0&&t>.1)break;const p=pr(x0+vx*t,Math.max(0,h),z);out.push(p);}return out;};
     S.step=(dt,t)=>{
-      if(S.made>=3){S.hoopX=Math.sin(t*(.6+Math.min(1,(S.made-3)*.1)))*Math.min(150,40+(S.made-3)*18);}
+      if(S.made>=3){S.hoopX=Math.sin(t*(.4+Math.min(.3,(S.made-3)*.04)))*Math.min(tune.basquete_cesta_move,30+(S.made-3)*12);}
       S.net=Math.max(0,S.net-dt*1.5);S.fans=Math.max(0,(S.fans||0)-dt*.6);
       const b=S.ball;if(!b)return;
       if(S.state==='fly'||S.state==='bounce'){b.t+=dt;b.rot+=b.vr*dt;
         const g=1400;b.vh-=g*dt;b.h+=b.vh*dt;b.z+=b.vz*dt;b.vx+=b.curve*dt;b.x+=b.vx*dt;
         if(S.state==='fly'&&!b.crossed&&b.z>=1){b.crossed=true;const dx=b.x-S.hoopX,desc=b.vh<0;
-          if(Math.abs(dx)<S.RIM-6&&desc&&b.h>S.rimH-60&&b.h<S.rimH+tune.basquete_folga){S.state='in';b.inT=0;b.fromX=b.x;b.fromH=b.h;b.swish=b.h<S.rimH+90&&Math.abs(dx)<30;return;}
+          if(Math.abs(dx)<S.RIM-6&&desc&&b.h>S.rimH-75&&b.h<S.rimH+tune.basquete_folga){S.state='in';b.inT=0;b.fromX=b.x;b.fromH=b.h;b.swish=b.h<S.rimH+90&&Math.abs(dx)<30;return;}
           if(Math.abs(dx)<S.RIM+S.BR&&b.h>S.rimH-70&&b.h<S.rimH+40){b.vz=-.55;b.vh=Math.abs(b.vh)*.35+120;b.vx=dx*2;S.state='bounce';tone(180,0,.12,'triangle',.1);
             sayMsg(Math.abs(dx)<S.RIM?(b.vh>0&&!desc?'Mais forte!':'Quase!'):'Quase!','#ffd43b');S.streak=0;return;}
           if(Math.abs(dx)<S.RIM+60&&b.h>=S.rimH+40&&b.h<S.rimH+330){b.vz=-.4;b.vx*=.5;S.state='bounce';tone(140,0,.1,'triangle',.1);sayMsg(b.h>S.rimH+240?'Mais fraco!':'Na tabela!','#ffd43b');S.streak=0;return;}
