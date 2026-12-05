@@ -2643,7 +2643,7 @@ function Swipe(cv,{canGrab,onMove,onRelease}){
 }
 /* estilingue: segura a bola, puxa para trás (para baixo) e solta. direção = oposta ao puxão; força = tamanho do puxão */
 function Sling(cv,{canGrab,rest,onAim,onRelease,onCancel}){
-  let id=null,st=null;const MAXP=230;
+  let id=null,st=null;const MAXP=tune.estilingue_puxao;
   const calc=(x,y)=>{const[rx,ry]=rest();let dx=rx-x,dy=ry-y;const L=Math.hypot(dx,dy),k=L>MAXP?MAXP/L:1;dx*=k;dy*=k;const Lc=Math.min(L,MAXP);
     const sp=1100+Lc/MAXP*tune.estilingue_forca,n=Lc||1;return{px:rx-dx,py:ry-dy,L:Lc,g:{vx:dx/n*sp,vy:dy/n*sp,speed:sp,curve:0},ok:Lc>28&&dy<-8};};
   cv.addEventListener('pointerdown',e=>{audio();const[x,y]=logical(cv,e);if(!canGrab(x,y))return;id=e.pointerId;try{cv.setPointerCapture(id);}catch(_){}st=calc(x,y);onAim(st);tone(420,0,.05,'triangle',.05);});
@@ -2687,15 +2687,15 @@ function SportGame(kind){
   /* ---------------- BASQUETE ---------------- */
   function Basket(){
     const S={state:'ready',ball:null,hoopX:0,hoopV:0,made:0,net:0,rimH:395,RIM:58,BR:28,streak:0};
-    S.geom=()=>{BASE=LH-120;HZ=LH*.12;K=.75;U=1.15;S.rest=[300,LH-290];S.h0=(BASE-S.rest[1])/U;};
+    S.geom=()=>{BASE=LH-120;HZ=LH*.12;K=.95;U=1.15;S.rest=[300,LH-tune.estilingue_puxao-60];S.h0=(BASE-S.rest[1])/U;};
     S.reset=()=>{S.state='ready';S.ball={x:0,h:0,z:0,sx:S.rest[0],sy:S.rest[1],rot:0,held:false};};
     S.canGrab=(x,y)=>S.state==='ready'&&y>LH*.55;
     S.move=(x,y)=>{S.ball.held=true;S.ball.sx=Math.max(60,Math.min(540,x));S.ball.sy=Math.max(LH*.6,Math.min(LH-60,y));};
     S.release=g=>{const b=S.ball;b.held=false;
       if(g.vy>-150||g.speed<500){S.reset();sayMsg(g.vy>-150?'Para cima!':'Mais forte!','#ffd43b');return;}
-      const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy));b.T=1;b.vh=500+up*.25;b.vz=1/b.T;b.x0=(b.sx-300)/U;b.vx=tan*230/b.T;b.curve=g.curve*500;b.x=b.x0;b.h=S.h0;b.z=0;b.t=0;b.crossed=false;b.vr=tan*6+3;
+      const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy));b.T=1;b.vh=(S.rimH-60-S.h0+700)+(up-2650)*.267;b.vz=1/b.T;b.x0=(b.sx-300)/U;b.vx=tan*230*tune.mira_sensibilidade/b.T;b.curve=g.curve*500;b.x=b.x0;b.h=S.h0;b.z=0;b.t=0;b.crossed=false;b.vr=tan*6+3;
       S.state='fly';tone(300,0,.08,'triangle',.07);};
-    S.predict=g=>{const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy)),vh=500+up*.25,x0=(S.rest[0]-300)/U,vx=tan*230,out=[];
+    S.predict=g=>{const up=g.speed,tan=Math.max(-2.5,Math.min(2.5,g.vx/-g.vy)),vh=(S.rimH-60-S.h0+700)+(up-2650)*.267,x0=(S.rest[0]-300)/U,vx=tan*230*tune.mira_sensibilidade,out=[];
       for(let t=0;t<1.25;t+=.035){const h=S.h0+vh*t-700*t*t,z=t;if(h<0&&t>.1)break;const p=pr(x0+vx*t,Math.max(0,h),z);out.push(p);}return out;};
     S.step=(dt,t)=>{
       if(S.made>=3){S.hoopX=Math.sin(t*(.6+Math.min(1,(S.made-3)*.1)))*Math.min(150,40+(S.made-3)*18);}
@@ -2751,28 +2751,28 @@ function SportGame(kind){
   /* ---------------- FUTEBOL (pênalti) ---------------- */
   function Soccer(){
     const S={state:'ready',ball:null,kx:0,kv:0,kh:0,kdive:0,goals:0,shots:0,GW:190,GH:190,BR:22,net:0,netX:0};
-    S.geom=()=>{BASE=LH-130;HZ=LH*.22;K=.45;U=1.6;S.rest=[300,LH-290];S.h0=(BASE-S.rest[1])/U;};
+    S.geom=()=>{BASE=LH-130;HZ=LH*.22;K=.6;U=1.6;S.rest=[300,LH-tune.estilingue_puxao-60];S.h0=0;{const sv=(S.rest[1]-HZ)/(BASE-HZ);S.z0=Math.max(0,(1/sv-1)/K);}};
     S.reset=()=>{S.state='ready';S.ball={x:0,h:0,z:0,sx:S.rest[0],sy:S.rest[1],rot:0,held:false};S.kdive=0;S.kh=0;S.ktx=null;};
     S.canGrab=(x,y)=>S.state==='ready'&&y>LH*.55;
     S.move=(x,y)=>{S.ball.held=true;S.ball.sx=Math.max(90,Math.min(510,x));S.ball.sy=Math.max(LH*.62,Math.min(LH-80,y));};
     S.release=g=>{const b=S.ball;b.held=false;if(g.vy>-150||g.speed<450){S.reset();sayMsg(g.vy>-150?'Chute para o gol!':'Mais forte!','#ffd43b');return;}
-      const up=g.speed,tan=Math.max(-2,Math.min(2,g.vx/-g.vy));b.T=Math.max(.5,Math.min(.85,1250/up));b.vz=1/b.T;b.vx=tan*420/b.T;b.curve=g.curve*1500;b.x=(b.sx-300)/U;b.h=S.h0;b.z=0;b.t=0;b.crossed=false;
+      const up=g.speed,tan=Math.max(-2,Math.min(2,g.vx/-g.vy));b.T=Math.max(.5,Math.min(.85,1250/up));b.vz=(1-S.z0)/b.T;b.vx=tan*420*tune.mira_sensibilidade/b.T;b.curve=g.curve*1500;b.x=(b.sx-300)/U;b.h=S.h0;b.z=S.z0;b.t=0;b.crossed=false;
       b.vh=Math.max(0,up*.15-120);b.vr=(tan+g.curve*3)*8+6;S.state='fly';S.shots++;tone(140,0,.08,'triangle',.14);noiseKick();
       /* o goleiro tenta adivinhar: prevê onde a bola vai chegar */
       const Tt=b.T,predX=b.x+b.vx*Tt+.5*b.curve*Tt*Tt,predH=S.h0+b.vh*Tt-.5*700*Tt*Tt;
-      const smart=Math.min(.95,tune.goleiro_esperteza+S.goals*.05);const guess=Math.random()<smart?predX:(Math.random()<.5?-1:1)*(60+Math.random()*100);
-      const reach=Math.min(tune.goleiro_alcance+35,tune.goleiro_alcance+S.goals*5);S.ktx=Math.max(S.kx-reach,Math.min(S.kx+reach,guess));S.kth=Math.max(0,Math.min(110,predH-30));S.kdur=Tt*.85;S.kt=0;S.kfrom=S.kx;};
+      const smart=Math.min(.8,tune.goleiro_esperteza+S.goals*.03);const guess=Math.random()<smart?predX:(Math.random()<.5?-1:1)*(60+Math.random()*100);
+      const reach=Math.min(tune.goleiro_alcance+25,tune.goleiro_alcance+S.goals*3);S.ktx=Math.max(S.kx-reach,Math.min(S.kx+reach,guess));S.kth=0;S.kdur=Tt*tune.goleiro_lentidao;S.kt=0;S.kfrom=S.kx;};
     function noiseKick(){tone(90,0,.12,'sine',.2);}
-    S.predict=g=>{const up=g.speed,tan=Math.max(-2,Math.min(2,g.vx/-g.vy)),T=Math.max(.5,Math.min(.85,1250/up)),vx=tan*420/T,x0=(S.rest[0]-300)/U,vh=Math.max(0,up*.15-120),out=[];
-      for(let t=0;t<=T*1.02;t+=T/30)out.push(pr(x0+vx*t,Math.max(0,S.h0+vh*t-350*t*t),t/T));return out;};
+    S.predict=g=>{const up=g.speed,tan=Math.max(-2,Math.min(2,g.vx/-g.vy)),T=Math.max(.5,Math.min(.85,1250/up)),vx=tan*420*tune.mira_sensibilidade/T,x0=(S.rest[0]-300)/U,vh=Math.max(0,up*.15-120),out=[];
+      for(let t=0;t<=T*1.02;t+=T/30)out.push(pr(x0+vx*t,Math.max(0,S.h0+vh*t-350*t*t),S.z0+(1-S.z0)*t/T));return out;};
     S.step=(dt,t)=>{S.net=Math.max(0,S.net-dt*1.2);
-      if(S.state==='ready'){S.kx=Math.sin(t*1.4)*45+Math.sin(t*.53)*20;S.kdive=0;S.kh=Math.abs(Math.sin(t*3))*4;}
+      if(S.state==='ready'){S.kx=Math.sin(t*1.4)*45+Math.sin(t*.53)*20;S.kdive=0;S.kh=0;}
       else if(S.ktx!=null&&S.state==='fly'){S.kt+=dt;const k=Math.min(1,Math.max(0,(S.kt-.08)/S.kdur));const e=1-Math.pow(1-k,2);S.kx=S.kfrom+(S.ktx-S.kfrom)*e;S.kdive=Math.min(1,Math.abs(S.ktx-S.kfrom)/70)*e*Math.sign(S.ktx-S.kfrom||1);S.kh=S.kth*Math.sin(e*Math.PI*.5);}
       const b=S.ball;if(!b)return;
       if(S.state==='fly'||S.state==='after'){b.t+=dt;b.rot+=b.vr*dt;b.vh-=700*dt;b.h+=b.vh*dt;if(b.h<0){b.h=0;b.vh=Math.abs(b.vh)*.45;}b.vx+=b.curve*dt*(S.state==='fly'?1:0);b.x+=b.vx*dt;b.z+=b.vz*dt;
         if(S.state==='fly'&&b.z>=1){const x=b.x,h=b.h;
           /* o goleiro pegou? */
-          const dv=Math.abs(S.kdive),bodyW=40+dv*55,bodyLo=S.kh-10,bodyHi=S.kh+(dv>.5?120:175);
+          const dv=Math.abs(S.kdive),bodyW=40+dv*60,bodyLo=-20,bodyHi=175-dv*80;
           const kcx=S.kx+S.kdive*25;
           if(Math.abs(x-kcx)<bodyW+S.BR*.6&&h>bodyLo-S.BR&&h<bodyHi){S.state='saved';b.st=0;b.vz=-.6;b.vh=200;b.vx=(x-kcx)*3;tone(200,0,.15,'triangle',.12);sayMsg('Defendeu!','#ffd43b');}
           else if(Math.abs(x)<S.GW-8&&h<S.GH-8){S.state='goal';b.gt=0;S.goals++;stars++;pill();S.net=1;S.netX=x;b.vz=.25;b.vx*=.2;b.vh=Math.min(b.vh,40);
@@ -2820,16 +2820,16 @@ function SportGame(kind){
   /* ---------------- BOLICHE ---------------- */
   function Bowling(){
     const S={state:'ready',ball:null,pins:[],throwN:0,frame:1,total:0,lastDown:0,BR:17,PR:8,LW:110};
-    S.geom=()=>{BASE=LH-90;HZ=LH*.1;K=1/600;U=2;S.rest=[300,LH-290];{const sv=(S.rest[1]-HZ)/(BASE-HZ-S.BR*U);S.z0=Math.max(0,(1/sv-1)/K);}};
+    S.geom=()=>{BASE=LH-90;HZ=LH*.1;K=1/600;U=2;S.rest=[300,LH-tune.estilingue_puxao-60];{const sv=(S.rest[1]-HZ)/(BASE-HZ-S.BR*U);S.z0=Math.max(0,(1/sv-1)/K);}};
     const ROWS=[[0],[-.5,.5],[-1,0,1],[-1.5,-.5,.5,1.5]];
     S.setPins=()=>{S.pins=[];ROWS.forEach((r,ri)=>r.forEach(o=>S.pins.push({x:o*26,z:870+ri*24,vx:0,vz:0,down:false,fall:0,fa:0,gone:false})));};
     S.reset=(full)=>{S.state='ready';S.ball={x:0,z:0,vx:0,vz:0,ax:0,rot:0,held:false,sx:S.rest[0],sy:S.rest[1],gut:false};if(full){S.setPins();S.throwN=0;}};
     S.canGrab=(x,y)=>S.state==='ready'&&y>LH*.6;
     S.move=(x,y)=>{S.ball.held=true;S.ball.sx=Math.max(160,Math.min(440,x));S.ball.sy=Math.max(LH*.7,Math.min(LH-60,y));};
     S.release=g=>{const b=S.ball;b.held=false;if(g.vy>-120||g.speed<350){S.reset(false);sayMsg(g.vy>-120?'Jogue para frente!':'Mais forte!','#ffd43b');return;}
-      const up=g.speed,tan=Math.max(-1.5,Math.min(1.5,g.vx/-g.vy));b.x=(b.sx-300)/U;b.x=Math.max(-90,Math.min(90,b.x));b.z=S.z0;b.vz=Math.max(380,Math.min(1150,up*.42));b.vx=tan*b.vz*.55;b.ax=g.curve*900;b.t=0;
+      const up=g.speed,tan=Math.max(-1.5,Math.min(1.5,g.vx/-g.vy));b.x=(b.sx-300)/U;b.x=Math.max(-90,Math.min(90,b.x));b.z=S.z0;b.vz=Math.max(380,Math.min(1150,up*.42));b.vx=tan*b.vz*.55*tune.mira_sensibilidade;b.ax=g.curve*900;b.t=0;
       S.state='roll';S.throwN++;S.before=S.pins.filter(p=>p.down).length;tone(110,0,.3,'sine',.08);b.rollSnd=0;};
-    S.predict=g=>{const up=g.speed,tan=Math.max(-1.5,Math.min(1.5,g.vx/-g.vy));let x=Math.max(-90,Math.min(90,(S.rest[0]-300)/U)),z=S.z0;const vz=Math.max(380,Math.min(1150,up*.42)),vx=tan*vz*.55,out=[];
+    S.predict=g=>{const up=g.speed,tan=Math.max(-1.5,Math.min(1.5,g.vx/-g.vy));let x=Math.max(-90,Math.min(90,(S.rest[0]-300)/U)),z=S.z0;const vz=Math.max(380,Math.min(1150,up*.42)),vx=tan*vz*.55*tune.mira_sensibilidade,out=[];
       for(let i=0;i<200&&z<860;i++){x+=vx*.02;z+=vz*.02;if(Math.abs(x)>S.LW+4)break;out.push(pr(x,S.BR,z));}return out;};
     function collide(a,ma,b,mb,r){const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>=r||d===0)return false;const nx=dx/d,nz=dz/d,rel=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
       const ov=r-d;a.x-=nx*ov*mb/(ma+mb);a.z-=nz*ov*mb/(ma+mb);b.x+=nx*ov*ma/(ma+mb);b.z+=nz*ov*ma/(ma+mb);
@@ -2894,7 +2894,7 @@ function SportGame(kind){
     const pts=G.predict(aim.g),n=Math.max(2,Math.floor(pts.length*.7));
     c.save();for(let i=1;i<n;i+=1){if(i%2)continue;const[x,y]=pts[i],a=1-i/n;c.globalAlpha=.25+.75*a;Cc(c,x,y,Math.max(3,7*a+2),'#ffffff',false);}c.restore();
     c.save();c.strokeStyle='rgba(90,40,20,.85)';c.lineWidth=7;c.lineCap='round';[[rx-70,ry-10],[rx+70,ry-10]].forEach(([ax,ay])=>{c.beginPath();c.moveTo(ax,ay);c.lineTo(aim.px,aim.py);c.stroke();Cc(c,ax,ay,9,'#8b5a2b');});
-    const pw=aim.L/230,bx=rx+150,by=ry+90;RR(c,bx,by-120,18,120,9,'rgba(255,255,255,.55)',false);RR(c,bx,by-120*pw,18,120*pw,9,pw<.33?'#69db7c':pw<.7?'#ffd43b':'#ff6b6b',false);c.fillStyle='#fff';c.font='800 20px "Lilita One",system-ui';c.textAlign='center';c.fillText('força',bx+9,by+24);c.restore();}
+    const pw=aim.L/tune.estilingue_puxao,bx=rx+150,by=ry+90;RR(c,bx,by-120,18,120,9,'rgba(255,255,255,.55)',false);RR(c,bx,by-120*pw,18,120*pw,9,pw<.33?'#69db7c':pw<.7?'#ffd43b':'#ff6b6b',false);c.fillStyle='#fff';c.font='800 20px "Lilita One",system-ui';c.textAlign='center';c.fillText('força',bx+9,by+24);c.restore();}
   let started=false;
   const intro={basquete:'Segure a bola, puxe para baixo e solte! A linha mostra para onde ela vai.',futebol:'Segure a bola, puxe para baixo e solte para chutar! Cuidado com o goleiro!',boliche:'Segure a bola, puxe para baixo e solte para derrubar os pinos!'}[kind];
   return{active(v){if(v){size();if(!started){started=true;G.reset(true);size();say(intro,true);}loop.start();}else loop.stop();},resize:size,_g:()=>G};
