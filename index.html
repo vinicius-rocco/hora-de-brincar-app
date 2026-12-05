@@ -120,7 +120,7 @@ h1{font-family:var(--display); font-weight:800; font-size:clamp(26px,7vw,36px); 
 .pc.snap{transition:left .16s ease-out, top .16s ease-out}
 .pc.back{transition:left .32s cubic-bezier(.3,1.4,.5,1), top .32s cubic-bezier(.3,1.4,.5,1)}
 .pc.placed{filter:none}
-#fx{position:absolute; inset:0; pointer-events:none; z-index:900}
+#fx{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:900}
 #win{position:absolute; z-index:950; display:flex; align-items:center; justify-content:center}
 .card{background:#fff; border:4px solid var(--wood); border-radius:24px; padding:18px 20px; text-align:center;
   box-shadow:0 8px 0 var(--wood-dark); max-width:92%; box-sizing:border-box; animation:pop .35s ease-out}
@@ -1072,7 +1072,7 @@ function layout(scatterAll){
   Object.assign(trayLabel.style,{left:T.x+16+'px',top:T.y+T.h-26+'px'});
   Object.assign(win.style,{left:T.x+'px',top:T.y+'px',width:T.w+'px',height:T.h+'px'});
   board.width=board.height=S*dpr;board.style.left=bx+'px';board.style.top=by+'px';board.style.width=board.style.height=S+'px';
-  fx.width=W*dpr;fx.height=Ht*dpr;
+  fx.width=W*dpr;fx.height=Ht*dpr;fx.style.width=W+'px';fx.style.height=Ht+'px'; /* canvas é elemento substituído: inset:0 não estica no Safari */
   drawBoard(done);
   const cw=pw+2*pad,ch=ph+2*pad;
   pieces.forEach(p=>{
