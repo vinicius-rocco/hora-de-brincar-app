@@ -14,6 +14,9 @@ window.CONFIG = {
   voz_velocidade: { value: 0.98, min: 0.6, max: 1.3, step: 0.02 },   // ritmo da fala do narrador
   // Quebra-cabeça
   quebra_guia: { value: 0.08, min: 0, max: 0.4, step: 0.01 },      // quão visível é a imagem-guia no quadro (era 0.22)
+  // Memória
+  memoria_entrada: { value: 1.2, min: 0.6, max: 3, step: 0.1 },   // segundos da animação das figuras chegando e misturando
+  memoria_ver: { value: 1.2, min: 0.4, max: 5, step: 0.1 },        // segundos com as figuras à mostra antes de virar
   // Cobras
   cobras_quantidade: { value: 1, min: 0.25, max: 1.5, step: 0.05 },  // multiplica as cobras de cada fase
   cobras_velocidade: { value: 11, min: 4, max: 20, step: 1 },        // quadradinhos por segundo

@@ -1901,7 +1901,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 
 /* =================== MEMÓRIA =================== */
 const Mem=(()=>{
-  const LV=[4,5,6,8,10],grid=$('memGrid'),over=$('memOver');
+  const LV=[6,8,10,12],grid=$('memGrid'),over=$('memOver');
   let lv=Adapt.get('memoria',LV.length-1),first=null,lock=false,cards=[],matched=0,mErr=0,mT0=0,seen=new Set();
   function build(){
     over.hidden=true;first=null;lock=false;matched=0;mErr=0;mT0=performance.now();seen=new Set();
@@ -1919,18 +1919,18 @@ const Mem=(()=>{
     const id=++introId;if(!cards.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     lock=true;const gr=grid.getBoundingClientRect(),gx=gr.left+gr.width/2,gy=gr.top+gr.height/2,R=Math.min(gr.width,gr.height)*.18;
     cards.forEach(c=>{c.el.classList.add('open','nofx');});
-    const D=1900;let done=0;
+    const D=tune.memoria_entrada*1000;let done=0;
     cards.forEach((c,i)=>{const r=c.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=gx-cx,dy=gy-cy,a=i/cards.length*TAU;
       const side=i%4,ex=side===0?-gr.width:side===1?gr.width:(Math.random()-.5)*gr.width,ey=side===2?-gr.height:side===3?gr.height:(Math.random()-.5)*gr.height;
       const orb=k=>`translate(${dx+Math.cos(a+k)*R}px,${dy+Math.sin(a+k)*R*.8}px) scale(.55) rotate(${Math.sin(a+k)*20}deg)`;
       const an=c.el.animate([
         {transform:`translate(${dx+ex}px,${dy+ey}px) scale(.3) rotate(${(i%2?-1:1)*90}deg)`,opacity:0},
         {transform:orb(0),opacity:1,offset:.25},{transform:orb(2.1),offset:.45},{transform:orb(4.2),offset:.62},{transform:orb(6.3),offset:.72},
-        {transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1}],{duration:D+i*45,easing:'ease-in-out',fill:'backwards'});
+        {transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1}],{duration:D+i*25,easing:'ease-in-out',fill:'backwards'});
       an.onfinish=()=>{if(id!==introId)return;done++;if(done===1)tone(700,0,.05,'sine',.06);
-        if(done===cards.length){say('Olhe bem onde está cada figura!',true);
-          setTimeout(()=>{if(id!==introId)return;cards.forEach((c,j)=>setTimeout(()=>{c.el.classList.remove('open');tone(380+j*12,0,.04,'triangle',.04);},j*40));
-            setTimeout(()=>{if(id!==introId)return;cards.forEach(c=>c.el.classList.remove('nofx'));lock=false;say('Agora encontre os pares!');},cards.length*40+500);},1500+cards.length*60);}};
+        if(done===cards.length){say('Olhe bem!',true);
+          setTimeout(()=>{if(id!==introId)return;cards.forEach((c,j)=>setTimeout(()=>{c.el.classList.remove('open');tone(380+j*12,0,.04,'triangle',.04);},j*20));
+            setTimeout(()=>{if(id!==introId)return;cards.forEach(c=>c.el.classList.remove('nofx'));lock=false;say('Agora encontre os pares!');},cards.length*20+400);},tune.memoria_ver*1000);}};
       if(i%3===0)setTimeout(()=>tone(500+i*20,0,.04,'sine',.04),i*60);});
   }
   function layout(){
