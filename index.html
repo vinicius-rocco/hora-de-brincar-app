@@ -356,6 +356,56 @@ canvas.main{border:0!important;border-radius:26px;box-shadow:0 0 0 3px rgba(255,
 #figLoad .bar{width:min(70vw,320px);height:18px;border-radius:12px;background:rgba(255,255,255,.35);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.12)}
 #figLoad .bar i{display:block;height:100%;width:0;background:#fff;border-radius:12px;transition:width .2s}
 .levels{display:none!important} /* o nível do quebra-cabeça agora é automático (Adapt) */
+
+/* ===== IDENTIDADE "BRINQUEDO CHUNKY" (referência de qualidade: jogos mobile com contorno grosso e volume) ===== */
+:root{--ol:#1b1340}
+body{background:radial-gradient(120% 70% at 50% -10%,#5ab8ff 0%,rgba(90,184,255,0) 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 22px,rgba(255,255,255,0) 22px 44px),linear-gradient(170deg,#3d6df2,#6a3fd6 70%,#5a2fb8)!important}
+.view::before{opacity:.08}
+h1,.gh h1,.fh h1,header h1,#name,.game b,.ask,.card h2,.big,.back,.pill,#menu .sub{
+  text-shadow:-2px -2px 0 var(--ol),2px -2px 0 var(--ol),-2px 2px 0 var(--ol),2px 2px 0 var(--ol),0 -2px 0 var(--ol),0 2px 0 var(--ol),-2px 0 0 var(--ol),2px 0 0 var(--ol),0 5px 0 var(--ol)!important}
+.gh h1,.fh h1{margin-right:auto;font-size:clamp(20px,5.6vw,30px)!important}
+#app header .who{margin-right:auto}
+#menu h1{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#ffe066!important;filter:none!important;
+  text-shadow:-3px -3px 0 var(--ol),3px -3px 0 var(--ol),-3px 3px 0 var(--ol),3px 3px 0 var(--ol),0 -3px 0 var(--ol),0 3px 0 var(--ol),-3px 0 0 var(--ol),3px 0 0 var(--ol),0 8px 0 var(--ol)!important}
+.menuin{padding-top:46px!important}
+.back{background:linear-gradient(180deg,#5cc8ff,#1c8ee8)!important;border:3px solid var(--ol)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 4px 0 var(--ol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pill{background:linear-gradient(180deg,#3a2b86,#241a5c)!important;border:3px solid var(--ol)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 4px 0 var(--ol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#ffe066!important}
+button.pill{background:linear-gradient(180deg,#ffe066,#fab005)!important;color:#fff!important}
+.back:active,button.pill:active{transform:translateY(3px);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 1px 0 var(--ol)!important}
+.game svg{border:4px solid var(--ol)!important;box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 0 -8px 0 rgba(0,0,0,.18),0 7px 0 var(--ol),0 14px 20px rgba(10,15,60,.35)!important}
+.game:active svg{box-shadow:inset 0 4px 0 rgba(255,255,255,.5),0 2px 0 var(--ol)!important}
+.game b{font-size:16px!important}
+canvas.main,#frame,#bStage,#blStage{box-shadow:0 0 0 4px var(--ol),0 9px 0 var(--ol),0 18px 30px rgba(10,15,60,.35)!important}
+.choice,.numb,.tool,.it,.pcard,.levels button,.wbtn,.st{border:3px solid var(--ol)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 6px 0 var(--ol)!important}
+.choice:active,.numb:active,.tool:active,.wbtn:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 2px 0 var(--ol)!important}
+.choice.hint,.numb.hint,.tool.now,.st.now{box-shadow:0 0 0 4px #ffd43b,0 6px 0 var(--ol)!important}
+.mb{border:3px solid var(--ol)!important;box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 6px 0 var(--ol)!important}
+.mf{border:3px solid var(--ol)!important}
+.card{box-shadow:0 0 0 5px var(--ol),0 12px 0 var(--ol),0 26px 50px rgba(10,15,60,.45)!important}
+.card h2{color:#ffe066!important}
+.big{background:linear-gradient(180deg,#ffe066,#fcc419 55%,#f59f00)!important;color:#fff!important;border:3px solid var(--ol)!important;box-shadow:inset 0 4px 0 rgba(255,255,255,.55),0 7px 0 var(--ol)!important}
+.big:active{transform:translateY(4px);box-shadow:inset 0 4px 0 rgba(255,255,255,.55),0 3px 0 var(--ol)!important}
+#musBtn{z-index:3}
+/* mascote: a Corujinha */
+#mascot{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 58px);z-index:60;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:6px;pointer-events:none;
+  transform:translateX(140%);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+#mascot.on{transform:none}
+#mascot .owl{width:78px;height:85px;filter:drop-shadow(0 6px 0 rgba(27,19,64,.35))}
+#mascot .bubble{max-width:min(250px,62vw);background:#fff;color:#2b2160;font-family:var(--display);font-size:19px;line-height:1.15;padding:10px 14px 8px;border-radius:20px;border:3px solid var(--ol);
+  box-shadow:0 5px 0 var(--ol);margin-top:18px;position:relative}
+#mascot .bubble::before{content:"";position:absolute;right:-18px;top:16px;border:8px solid transparent;border-left:10px solid var(--ol)}
+#mascot.talk .beak-low{animation:beak .22s ease-in-out infinite alternate}
+@keyframes beak{to{transform:translateY(5px)}}
+.owl .beak-low{transform-box:fill-box}
+.owl .lids rect{animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{height:0}96%{height:30px}}
+#mascot.cheer .owl{animation:hop .5s ease-in-out 3}
+@keyframes hop{50%{transform:translateY(-22px) rotate(-6deg)}}
+#mascot.cheer .wl{animation:flapL .25s ease-in-out 6 alternate;transform-origin:30px 74px}
+#mascot.cheer .wr{animation:flapR .25s ease-in-out 6 alternate;transform-origin:90px 74px}
+@keyframes flapL{to{transform:rotate(25deg)}}@keyframes flapR{to{transform:rotate(-25deg)}}
+.menuowl{width:86px;height:94px;margin-bottom:-6px;filter:drop-shadow(0 6px 0 rgba(27,19,64,.35));animation:hop 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#mascot,.menuowl,#mascot .owl{animation:none!important;transition:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -366,11 +416,49 @@ canvas.main{border:0!important;border-radius:26px;box-shadow:0 0 0 3px rgba(255,
 <meta name="theme-color" content="#5b5ce8">
 </head>
 <body>
+<div id="mascot"><div class="owlwrap"><svg viewBox="0 0 120 130" class="owl" aria-hidden="true">
+ <g class="owl-body">
+  <path class="wing wl" d="M22 70 Q4 84 16 104 Q28 100 32 84 Z" fill="#6b4226" stroke="#1b1340" stroke-width="5" stroke-linejoin="round"/>
+  <path class="wing wr" d="M98 70 Q116 84 104 104 Q92 100 88 84 Z" fill="#6b4226" stroke="#1b1340" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 40 L24 12 L46 30 Z M90 40 L96 12 L74 30 Z" fill="#8d5a3b" stroke="#1b1340" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="72" rx="38" ry="44" fill="#8d5a3b" stroke="#1b1340" stroke-width="5"/>
+  <ellipse cx="60" cy="88" rx="24" ry="24" fill="#f6dfb4"/>
+  <path d="M50 84 q5 4 10 0 q5 4 10 0 M46 96 q7 5 14 0 q7 5 14 0" fill="none" stroke="#d9b27c" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="60" cy="50" rx="32" ry="22" fill="#a8714a"/>
+  <circle cx="45" cy="50" r="15" fill="#fff" stroke="#1b1340" stroke-width="4"/>
+  <circle cx="75" cy="50" r="15" fill="#fff" stroke="#1b1340" stroke-width="4"/>
+  <g class="pupils"><circle cx="47" cy="52" r="7" fill="#1b1340"/><circle cx="77" cy="52" r="7" fill="#1b1340"/><circle cx="49.5" cy="49" r="2.6" fill="#fff"/><circle cx="79.5" cy="49" r="2.6" fill="#fff"/></g>
+  <g class="lids"><rect x="29" y="34" width="32" height="0" fill="#a8714a"/><rect x="59" y="34" width="32" height="0" fill="#a8714a"/></g>
+  <path class="beak-top" d="M53 62 L67 62 L60 72 Z" fill="#ffb02e" stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round"/>
+  <path class="beak-low" d="M55 70 L65 70 L60 78 Z" fill="#f08c00" stroke="#1b1340" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44 114 l-6 8 m6 -8 l0 9 m0 -9 l6 8 M76 114 l-6 8 m6 -8 l0 9 m0 -9 l6 8" stroke="#ffb02e" stroke-width="5" stroke-linecap="round"/>
+  <g class="cap"><path d="M30 26 L60 14 L90 26 L60 38 Z" fill="#5f3dc4" stroke="#1b1340" stroke-width="4" stroke-linejoin="round"/><path d="M88 27 L90 44" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="46" r="4" fill="#ffd43b" stroke="#1b1340" stroke-width="2"/></g>
+ </g>
+</svg></div><div class="bubble"></div></div>
 <div id="figLoad"><b>Hora de Brincar</b><div class="bar"><i></i></div><span id="figTxt">Preparando os desenhos…</span></div>
 
 <div id="menu" class="view">
  <button class="pill" id="musBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#fff"/><circle cx="17.5" cy="16" r="3" fill="#fff"/></svg><span>Música</span></button>
  <div class="menuin">
+  <svg viewBox="0 0 120 130" class="owl menuowl" aria-hidden="true">
+ <g class="owl-body">
+  <path class="wing wl" d="M22 70 Q4 84 16 104 Q28 100 32 84 Z" fill="#6b4226" stroke="#1b1340" stroke-width="5" stroke-linejoin="round"/>
+  <path class="wing wr" d="M98 70 Q116 84 104 104 Q92 100 88 84 Z" fill="#6b4226" stroke="#1b1340" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 40 L24 12 L46 30 Z M90 40 L96 12 L74 30 Z" fill="#8d5a3b" stroke="#1b1340" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="72" rx="38" ry="44" fill="#8d5a3b" stroke="#1b1340" stroke-width="5"/>
+  <ellipse cx="60" cy="88" rx="24" ry="24" fill="#f6dfb4"/>
+  <path d="M50 84 q5 4 10 0 q5 4 10 0 M46 96 q7 5 14 0 q7 5 14 0" fill="none" stroke="#d9b27c" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="60" cy="50" rx="32" ry="22" fill="#a8714a"/>
+  <circle cx="45" cy="50" r="15" fill="#fff" stroke="#1b1340" stroke-width="4"/>
+  <circle cx="75" cy="50" r="15" fill="#fff" stroke="#1b1340" stroke-width="4"/>
+  <g class="pupils"><circle cx="47" cy="52" r="7" fill="#1b1340"/><circle cx="77" cy="52" r="7" fill="#1b1340"/><circle cx="49.5" cy="49" r="2.6" fill="#fff"/><circle cx="79.5" cy="49" r="2.6" fill="#fff"/></g>
+  <g class="lids"><rect x="29" y="34" width="32" height="0" fill="#a8714a"/><rect x="59" y="34" width="32" height="0" fill="#a8714a"/></g>
+  <path class="beak-top" d="M53 62 L67 62 L60 72 Z" fill="#ffb02e" stroke="#1b1340" stroke-width="3.5" stroke-linejoin="round"/>
+  <path class="beak-low" d="M55 70 L65 70 L60 78 Z" fill="#f08c00" stroke="#1b1340" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44 114 l-6 8 m6 -8 l0 9 m0 -9 l6 8 M76 114 l-6 8 m6 -8 l0 9 m0 -9 l6 8" stroke="#ffb02e" stroke-width="5" stroke-linecap="round"/>
+  <g class="cap"><path d="M30 26 L60 14 L90 26 L60 38 Z" fill="#5f3dc4" stroke="#1b1340" stroke-width="4" stroke-linejoin="round"/><path d="M88 27 L90 44" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="46" r="4" fill="#ffd43b" stroke="#1b1340" stroke-width="2"/></g>
+ </g>
+</svg>
   <h1>Hora de Brincar</h1>
   <p class="sub">Escolha um jogo</p>
   <div class="games">
@@ -1721,10 +1809,22 @@ function say(t,important=false){
     const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(VOICE)u.voice=VOICE;u.rate=tune.voz_velocidade;u.pitch=1.12;u.volume=1;
     Music.duck(true);const end=()=>{Music.duck(false);};
     if(important){sayLock=now+1500+t.length*110;u.onend=u.onerror=()=>{sayLock=0;end();};}else{sayLock=0;u.onend=u.onerror=end;}
+    try{Mascot.talk(t,900+t.length*70/tune.voz_velocidade);const oe=u.onend;u.onend=e=>{oe&&oe(e);Mascot.done();};}catch(e){}
     speechSynthesis.cancel();speechSynthesis.speak(u);
   }catch(e){}
 }
-function cheer(){if(!ac||!BUS)return;const t=ac.currentTime;[[523,0],[659,.1],[784,.2],[1047,.3],[1319,.42]].forEach(([f,d])=>mallet(f,t+d,.9,.16,'bell'));[[262,0],[392,.3]].forEach(([f,d])=>mallet(f,t+d,1,.12,'pluck'));}
+
+/* =================== MASCOTE: a Corujinha fala as instruções e comemora junto =================== */
+const Mascot=(()=>{
+  const el=document.getElementById('mascot'),bub=el&&el.querySelector('.bubble');let hideT=0,cheerT=0;
+  function talk(t,ms){if(!el||curView==='')return;bub.textContent=t;el.classList.add('on','talk');clearTimeout(hideT);hideT=setTimeout(()=>el.classList.remove('talk'),ms);setTimeout(()=>{},0);
+    clearTimeout(el._off);el._off=setTimeout(()=>el.classList.remove('on'),ms+1600);}
+  function done(){if(!el)return;el.classList.remove('talk');clearTimeout(el._off);el._off=setTimeout(()=>el.classList.remove('on'),1400);}
+  function cheer(){if(!el||curView==='')return;el.classList.add('on','cheer');clearTimeout(cheerT);cheerT=setTimeout(()=>el.classList.remove('cheer'),1600);clearTimeout(el._off);el._off=setTimeout(()=>el.classList.remove('on'),2600);}
+  function hide(){if(el)el.classList.remove('on','talk','cheer');}
+  return{talk,done,cheer,hide};
+})();
+function cheer(){try{Mascot.cheer();}catch(e){}if(!ac||!BUS)return;const t=ac.currentTime;[[523,0],[659,.1],[784,.2],[1047,.3],[1319,.42]].forEach(([f,d])=>mallet(f,t+d,.9,.16,'bell'));[[262,0],[392,.3]].forEach(([f,d])=>mallet(f,t+d,1,.12,'pluck'));}
 function shakeEl(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');tone(196,0,.14,'triangle',.08);}
 const DPR=()=>Math.min(window.devicePixelRatio||1,3);
 function cropCanvas(cv){
@@ -4532,7 +4632,7 @@ const VIEWS={'':'menu','quebra-cabeca':'app','comidinhas':'food','memoria':'mem'
 const MODS={cobras:Cobras,boliche:Boliche,futebol:Futebol,basquete:Basquete,memoria:Mem,pintar:Paint,sombras:Shad,baloes:Balloons,vestir:Dress,pares:Pares,formas:Formas,contar:Contar,piano:Piano,banho:Banho,esconde:Esconde,cores:Cores,pontos:Pontos,horta:Horta,carros:Carros,bichos:Bichos,aviao:Aviao,esfera:Esfera,passaros:Passaros};
 let curView='';
 function route(h=location.hash.slice(1)){
-  const v=h in VIEWS?h:'';if(v!==curView){try{speechSynthesis.cancel();}catch(e){}sayLock=0;try{Music.duck(false);}catch(e){}}curView=v;try{Music.theme(MUSIC_OF[v]||'menu');}catch(e){}
+  const v=h in VIEWS?h:'';if(v!==curView){try{speechSynthesis.cancel();Mascot.hide();}catch(e){}sayLock=0;try{Music.duck(false);}catch(e){}}curView=v;try{Music.theme(MUSIC_OF[v]||'menu');}catch(e){}
   Object.entries(VIEWS).forEach(([k,id])=>$(id).hidden=k!==v);
   if(v==='quebra-cabeca'){if(!puzzleStarted){puzzleStarted=true;newPuzzle();}else layout(false);}
   Bub.active(v==='bolinhas');
