@@ -1120,12 +1120,12 @@ function pzIntro(){
       const pop=t<A?1:t<B?1+Math.sin((t-A)/(B-A)*Math.PI)*.05:1,sh=t>B?Math.sin(t*90)*Math.min(4,(t-B)*14):0;
       /* fundo simples (céu e grama) por onde o bicho anda; o cenário completo aparece quando ele chega */
       if(t<A){c.save();c.globalAlpha=Math.min(1,t*3);const g=c.createLinearGradient(0,by,0,by+S);g.addColorStop(0,'#bfe6ff');g.addColorStop(.62,'#e8f7ff');g.addColorStop(.63,'#8fd16a');g.addColorStop(1,'#5fae35');
-        c.fillStyle=g;c.fillRect(0,by,W,S);c.restore();}
+        c.fillStyle=g;c.fillRect(bx,by,S,S);c.restore();}
       const sceneA=t<A-.45?0:Math.min(1,(t-(A-.45))/.45);
       c.save();c.globalAlpha=sceneA;c.translate(cx+sh,cy);c.scale(pop,pop);c.translate(-cx,-cy);
       c.beginPath();c.rect(bx,by,S,S);c.clip();c.drawImage(src,bx,by,S,S);c.restore();
-      if(t<A+.2){const e=Math.min(1,t/A),ease=1-Math.pow(1-e,3),ax=-S*.3+(cx-(-S*.3))*ease,bob=Math.abs(Math.sin(t*11))*14*(1-e),size=S*.62;
-        c.save();c.globalAlpha=1-sceneA;c.translate(ax,cy+S*.12-bob);c.rotate(Math.sin(t*11)*.06*(1-e));drawIc(c,ic,0,0,size);c.restore();
+      if(t<A+.2){const e=Math.min(1,t/A),ease=1-Math.pow(1-e,2),size=S*.62,x0=bx-size*.2,ax=x0+(cx-x0)*ease,bob=Math.abs(Math.sin(t*11))*14*(1-e);
+        c.save();c.beginPath();c.rect(bx,by,S,S);c.clip();c.globalAlpha=1-sceneA;c.translate(ax,cy+S*.12-bob);c.rotate(Math.sin(t*11)*.06*(1-e));drawIc(c,ic,0,0,size);c.restore();
         if(Math.floor(t*5.5)!==stepT){stepT=Math.floor(t*5.5);if(e<1)tone(220+((stepT%2)*60),0,.04,'triangle',.05);}}
       /* fase 2: vira um quadro (moldura de madeira) */
       if(t>=A){const e=Math.min(1,(t-A)/(B-A)),pad=18*e;c.save();c.lineJoin='round';
