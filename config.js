@@ -21,6 +21,8 @@ window.CONFIG = {
   cobras_quantidade: { value: 1, min: 0.25, max: 1.5, step: 0.05 },  // multiplica as cobras de cada fase
   cobras_velocidade: { value: 11, min: 4, max: 20, step: 1 },        // quadradinhos por segundo
   // Passarinhos
+  passaros_cores_inicio: { value: 5, min: 3, max: 8, step: 1 },   // galhos cheios (cores) na fase 1
+  passaros_cores_max: { value: 8, min: 4, max: 8, step: 1 },      // máximo de cores (8 formatos de passarinho diferentes)
   passaros_galhos_livres_inicio: { value: 1, min: 1, max: 2, step: 1 }, // galhos vazios no começo
   passaros_galhos_livres_max: { value: 2, min: 1, max: 3, step: 1 },    // máximo de galhos vazios
   // Esconde-esconde

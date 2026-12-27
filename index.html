@@ -333,7 +333,7 @@ canvas.main{border:0!important;border-radius:26px;box-shadow:0 0 0 3px rgba(255,
 [data-go="banho"]{--g:linear-gradient(145deg,#66d9e8,#1098ad)} [data-go="esconde"]{--g:linear-gradient(145deg,#8ce99a,#2f9e44)} [data-go="cores"]{--g:linear-gradient(145deg,#ffe066,#f59f00)}
 [data-go="pontos"]{--g:linear-gradient(145deg,#91a7ff,#4263eb)} [data-go="horta"]{--g:linear-gradient(145deg,#a9e34b,#5c940d)} [data-go="carros"]{--g:linear-gradient(145deg,#ff6b6b,#a61e4d)}
 [data-go="bichos"]{--g:linear-gradient(145deg,#ffc078,#d9480f)} [data-go="aviao"]{--g:linear-gradient(145deg,#99e9f2,#1971c2)} [data-go="esfera"]{--g:linear-gradient(145deg,#4dabf7,#1864ab)}
-[data-go="passaros"]{--g:linear-gradient(145deg,#8ce99a,#1c7ed6)} [data-go="basquete"]{--g:linear-gradient(145deg,#ffa94d,#e8590c)} [data-go="futebol"]{--g:linear-gradient(145deg,#69db7c,#2b8a3e)} [data-go="boliche"]{--g:linear-gradient(145deg,#748ffc,#3b5bdb)} [data-go="cobras"]{--g:linear-gradient(145deg,#a9e34b,#2b8a3e)}
+[data-go="passaros"]{--g:linear-gradient(145deg,#8ce99a,#1c7ed6)} [data-go="basquete"]{--g:linear-gradient(145deg,#ffa94d,#e8590c)} [data-go="futebol"]{--g:linear-gradient(145deg,#69db7c,#2b8a3e)} [data-go="boliche"]{--g:linear-gradient(145deg,#748ffc,#3b5bdb)} [data-go="canos"]{--g:linear-gradient(145deg,#74c0fc,#1864ab)} [data-go="cobras"]{--g:linear-gradient(145deg,#a9e34b,#2b8a3e)}
 /* passarinhos */
 .psbar{display:flex;gap:12px;justify-content:center;padding-block:6px 12px}
 .wbtn{position:relative;width:74px;height:66px;border:0;border-radius:18px;cursor:pointer;color:#fff;font-family:var(--display);font-size:13px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -477,6 +477,10 @@ canvas.main,#frame,#bStage,#blStage{box-shadow:0 0 0 4px var(--ol),0 9px 0 var(-
     <button class="game" data-go="boliche">
       <svg viewBox="0 0 80 80" aria-hidden="true"><g fill="#fff" stroke="#3b2a20" stroke-width="2.5"><path d="M22 46c-6-8 2-14 0-20 0-6 8-6 8 0-2 6 6 12 0 20z"/><path d="M38 40c-6-8 2-14 0-20 0-6 8-6 8 0-2 6 6 12 0 20z"/><path d="M54 46c-6-8 2-14 0-20 0-6 8-6 8 0-2 6 6 12 0 20z"/></g><path d="M21 30h10M37 24h10M53 30h10" stroke="#e03131" stroke-width="3"/><circle cx="40" cy="62" r="14" fill="#3b5bdb" stroke="#3b2a20" stroke-width="3"/><circle cx="36" cy="57" r="2.5" fill="#10194a"/><circle cx="43" cy="56" r="2.5" fill="#10194a"/><circle cx="40" cy="63" r="2.5" fill="#10194a"/></svg>
       <div><b>Boliche</b><span>Derrube os pinos</span></div>
+    </button>
+    <button class="game" data-go="canos">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="4" y="4" width="72" height="72" rx="16" fill="#e9d8b4" stroke="#3b2a20" stroke-width="3"/><path d="M24 4v26a10 10 0 0 0 10 10h12a10 10 0 0 1 10 10v26" fill="none" stroke="#1b1340" stroke-width="16"/><path d="M24 4v26a10 10 0 0 0 10 10h12a10 10 0 0 1 10 10v26" fill="none" stroke="#8f9ba8" stroke-width="10"/><path d="M24 4v26a10 10 0 0 0 10 10h12a10 10 0 0 1 10 10v26" fill="none" stroke="#339af0" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="18" r="7" fill="#fa5252" stroke="#1b1340" stroke-width="2.5"/></svg>
+      <div><b>Canos</b><span>Gire os canos e leve a água</span></div>
     </button>
     <button class="game" data-go="cobras">
       <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="4" y="4" width="72" height="72" rx="16" fill="#e9c48e" stroke="#3b2a20" stroke-width="3"/><path d="M16 60V40h20v-16h24" fill="none" stroke="#2b8a3e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 60V40h20v-16h24" fill="none" stroke="#40c057" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="62" cy="24" r="8" fill="#2b8a3e" stroke="#3b2a20" stroke-width="2"/><circle cx="64" cy="21" r="2.5" fill="#fff"/><circle cx="64" cy="27" r="2.5" fill="#fff"/><path d="M60 66h12" stroke="#d9480f" stroke-width="10" stroke-linecap="round"/><circle cx="72" cy="66" r="6" fill="#d9480f"/></svg>
@@ -752,6 +756,11 @@ canvas.main,#frame,#bStage,#blStage{box-shadow:0 0 0 4px var(--ol),0 9px 0 var(-
 <div id="basquete" class="view" hidden>
   <header class="gh"><button class="back" data-go="">‹ Jogos</button><h1>Basquete</h1><span class="sp"></span><span class="pill" id="bqStars">★ 0</span></header>
   <div class="wrapc" id="bqWrap"><canvas class="main" id="bqCv"></canvas></div>
+</div>
+<div id="canos" class="view" hidden>
+  <header class="gh"><button class="back" data-go="">‹ Jogos</button><h1>Canos</h1><span class="sp"></span><span class="pill" id="cnLevel">Fase 1</span><span class="pill" id="cnStars">★ 0</span></header>
+  <div class="wrapc" id="cnWrap"><canvas class="main" id="cnCv"></canvas></div>
+  <div style="display:flex;gap:8px;justify-content:center;padding:4px 6px 10px;flex-wrap:wrap"><button class="pill" id="cnHint" style="font-size:17px;padding:9px 14px">💡 Dica</button><button class="pill" id="cnOpen" style="font-size:19px;padding:9px 18px;background:#339af0;color:#fff">💧 Abrir</button><button class="pill" id="cnReset" style="font-size:17px;padding:9px 14px">↺ Outro</button></div>
 </div>
 <div id="cobras" class="view" hidden>
   <header class="gh"><button class="back" data-go="">‹ Jogos</button><h1>Cobras</h1><span class="sp"></span><span class="pill" id="cbLevel">Fase 1</span><span class="pill" id="cbStars">★ 0</span></header>
@@ -1312,7 +1321,7 @@ const Music=(()=>{
     duck(d){if(!BUS||!on||cur==='none')return;const g=BUS.mus.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(d?tune.musica_volume*.4:tune.musica_volume,t+.25);},apply};
 })();
 const MUSIC_OF={'':'menu','quebra-cabeca':'calmo',bolinhas:'bolhas',esfera:'bolhas',comidinhas:'cozinha',memoria:'calmo',pintar:'calmo',sombras:'misterio',baloes:'festa',vestir:'desfile',
-  pares:'arrumar',formas:'calmo',contar:'campo',piano:'none',banho:'banho',esconde:'misterio',cores:'arrumar',pontos:'calmo',horta:'campo',carros:'corrida',bichos:'corrida',aviao:'festa',passaros:'floresta',boliche:'desfile',futebol:'corrida',basquete:'bolhas',cobras:'misterio'};
+  pares:'arrumar',formas:'calmo',contar:'campo',piano:'none',banho:'banho',esconde:'misterio',cores:'arrumar',pontos:'calmo',horta:'campo',carros:'corrida',bichos:'corrida',aviao:'festa',passaros:'floresta',boliche:'desfile',futebol:'corrida',basquete:'bolhas',cobras:'misterio',canos:'bolhas'};
 
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$('app').hidden&&geo)layout(false);if(!$('bub').hidden)Bub.resize();},120);});
 
@@ -3270,6 +3279,174 @@ const Cobras=(()=>{
   return{_s:()=>({snakes,ray,occ,OX,OY,CS,hearts,level,busy}),active(v){if(v){layout();if(!started){started=true;newLevel(true);}loop.start();}else loop.stop();},resize:layout};
 })();
 
+/* =================== CANOS ===================
+   A água sai da torneira (em cima) e precisa chegar até o alvo (embaixo).
+   Toque num cano para girá-lo 90°; toque na torneira (ou no botão) para abrir a água.
+   Se vazar, a água mostra onde o caminho quebrou. Dificuldade adaptativa (Adapt 'canos'). */
+const Canos=(()=>{
+  const cv=$('cnCv'),wrap=$('cnWrap');
+  const V=[[0,-1],[1,0],[0,1],[-1,0]];            // lados: 0=N 1=L 2=S 3=O
+  const rotM=(m,r)=>((m<<r)|(m>>(4-r)))&15;
+  const opp=d=>(d+2)%4;
+  /* fase: [grade, fração do caminho já certa no início, chance de cano em T entre os enfeites] */
+  const LV=[[4,.4,0],[5,.25,0],[5,0,.12],[6,0,.18],[6,0,.25],[7,0,.3]];
+  const TARGETS=['flor','pato','peixe'];
+  let n=4,cells=[],path=[],sx=0,tx=0,CS=100,OX=20,OY=150,LH=900,fx=[],level=0,stars=0;
+  let flow=null,won=false,fails=0,hints=0,t0=0,glow=null,timers=[],tgt='flor',tgtFill=0,tgtI=0,drops=[];
+  const loop=Loop((dt,t)=>{step(dt);draw(t);});
+  const mask=c=>rotM(c.base,c.turns&3);
+  function genPath(){
+    for(let tries=0;tries<400;tries++){
+      const s=Math.floor(Math.random()*n),e=Math.floor(Math.random()*n),minL=Math.round(n*1.6),maxL=Math.round(n*n*.6);
+      const seen=new Set(),out=[];let budget=4000;
+      const dfs=(x,y)=>{if(--budget<0)return false;out.push([x,y]);seen.add(x+','+y);
+        if(x===e&&y===n-1&&out.length>=minL)return true;
+        if(out.length<maxL)for(const[dx,dy]of shuffle([[1,0],[-1,0],[0,1],[0,-1],[0,1]])){const nx=x+dx,ny=y+dy;
+          if(nx<0||ny<0||nx>=n||ny>=n||seen.has(nx+','+ny))continue;if(dfs(nx,ny))return true;}
+        out.pop();seen.delete(x+','+y);return false;};
+      if(dfs(s,0)){sx=s;tx=e;return out;}}
+    sx=0;tx=0;const o=[];for(let y=0;y<n;y++)o.push([0,y]);return o;}
+  function side(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];return V.findIndex(v=>v[0]===dx&&v[1]===dy);}
+  function newLevel(){
+    timers.forEach(clearTimeout);timers=[];level=Adapt.get('canos',LV.length-1);const[N,pre,tP]=LV[level];n=N;
+    path=genPath();cells=[];
+    for(let y=0;y<n;y++){cells.push([]);for(let x=0;x<n;x++){const r=Math.random();
+      const base=r<tP?7:r<tP+(1-tP)*.45?5:3;cells[y].push({base,turns:Math.floor(Math.random()*4),ang:0,need:null,path:false,pop:0});}}
+    path.forEach((p,i)=>{const a=i===0?0:side(p,path[i-1]),b=i===path.length-1?2:side(p,path[i+1]),M=(1<<a)|(1<<b);
+      const c=cells[p[1]][p[0]];c.path=true;c.need=M;c.base=(M===5||M===10)?5:3;
+      c.turns=Math.floor(Math.random()*4);
+      if(Math.random()<pre){while(mask(c)!==M)c.turns++;}});
+    /* nunca começa resolvido: pelo menos 3 canos do caminho errados */
+    const wrong=()=>path.filter(([x,y])=>mask(cells[y][x])!==cells[y][x].need);
+    let guard=0;while(wrong().length<Math.min(3,path.length)&&guard++<50){const[x,y]=path[Math.floor(Math.random()*path.length)];cells[y][x].turns++;}
+    cells.forEach(r=>r.forEach(c=>{c.turns&=3;c.ang=c.turns*Math.PI/2;}));
+    flow=null;won=false;fails=0;hints=0;glow=null;tgtFill=0;drops=[];t0=performance.now();
+    tgt=TARGETS[tgtI++%TARGETS.length];
+    $('cnLevel').textContent='Fase '+(level+1);layout();
+    const what={flor:'a florzinha',pato:'a banheira do patinho',peixe:'o aquário do peixinho'}[tgt];
+    say(stars===0?`Gire os canos para a água chegar até ${what}. Depois abra a torneira!`:`Agora leve a água até ${what}!`,true);}
+  /* simula a água: devolve as células molhadas (com profundidade), vazamentos e se chegou */
+  function simulate(){
+    const wet=[],leaks=[],seen=new Map();let reached=false,maxD=0;
+    const first=cells[0][sx];
+    if(!(mask(first)&1)){leaks.push({x:sx,y:-1,d:2,depth:0});return{wet,leaks,reached,maxD:0};}
+    const q=[{x:sx,y:0,from:0,depth:0}];seen.set(sx+',0',1);
+    while(q.length){const w=q.shift(),c=cells[w.y][w.x],m=mask(c),exits=[];
+      for(let d=0;d<4;d++){if(d===w.from||!(m&(1<<d)))continue;exits.push(d);
+        const nx=w.x+V[d][0],ny=w.y+V[d][1];
+        if(nx<0||ny<0||nx>=n||ny>=n){if(w.x===tx&&w.y===n-1&&d===2)reached=w.depth+1;else leaks.push({x:w.x,y:w.y,d,depth:w.depth+1});continue;}
+        const nm=mask(cells[ny][nx]);if(!(nm&(1<<opp(d)))){leaks.push({x:w.x,y:w.y,d,depth:w.depth+1});continue;}
+        if(seen.has(nx+','+ny))continue;seen.set(nx+','+ny,1);q.push({x:nx,y:ny,from:opp(d),depth:w.depth+1});}
+      wet.push({x:w.x,y:w.y,from:w.from,exits,depth:w.depth});maxD=Math.max(maxD,w.depth);}
+    return{wet,leaks,reached,maxD};}
+  function openTap(){if(flow||won)return;audio();const r=simulate();flow={...r,t:0,dur:.26,leaked:new Set()};
+    tone(260,0,.3,'sine',.08);tone(330,.05,.3,'sine',.06);}
+  function step(dt){fx=Fx.step(fx,dt);
+    cells.forEach(r=>r.forEach(c=>{const g=c.turns*Math.PI/2;c.ang+=(g-c.ang)*Math.min(1,dt*16);c.pop=Math.max(0,c.pop-dt*4);}));
+    if(glow){glow.t-=dt;if(glow.t<=0)glow=null;}
+    drops=drops.filter(d=>(d.t+=dt)<1.1);drops.forEach(d=>{d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;});
+    if(!flow)return;flow.t+=dt;const T=flow.t/flow.dur;
+    if(Math.floor(T)!==flow.last){flow.last=Math.floor(T);if(T<=flow.maxD+1)tone(420+Math.random()*120,0,.06,'sine',.05);}
+    flow.leaks.forEach((l,i)=>{if(T>=l.depth){const[px,py]=edge(l.x,l.y,l.d);if(!flow.leaked.has(i)){flow.leaked.add(i);tone(180,0,.25,'triangle',.1);}
+      if(Math.random()<dt*40)drops.push({x:px,y:py,vx:V[l.d][0]*120+(Math.random()-.5)*120,vy:V[l.d][1]*120-80-Math.random()*120,t:0});}});
+    if(flow.reached&&!flow.leaks.length&&T>=flow.reached){tgtFill=Math.min(1,tgtFill+dt*.7);
+      if(!won){won=true;stars++;$('cnStars').textContent='★ '+stars;const secs=(performance.now()-t0)/1000;
+        const rep=Adapt.report('canos',{errors:fails+hints,secs,par:15+n*n*1.5,max:LV.length-1});
+        timers.push(setTimeout(()=>{cheer();const[cx,cy]=tpos();Fx.burst(fx,cx,cy-40,50,['#4dabf7','#a5d8ff','#ffffff','#ffd43b','#ff8fb8']);
+          say({flor:'A florzinha bebeu água e cresceu!',pato:'A banheira encheu! O patinho adorou!',peixe:'O aquário encheu! O peixinho está feliz!'}[tgt]+Adapt.msg(rep.change),true);},500));
+        timers.push(setTimeout(()=>newLevel(),4200));}}
+    const end=Math.max(flow.maxD+1,...flow.leaks.map(l=>l.depth))+(flow.leaks.length?2.4/flow.dur:0);
+    if(!won&&T>=end){const lk=flow.leaks[0];fails++;flow=null;
+      say(lk&&lk.y<0?'A água não entrou! Gire o primeiro cano.':fails%2?'Vazou! Olhe onde a água escapou e gire o cano.':'Ainda vaza! Siga o caminho da água.',true);}}
+  function layout(){const W=wrap.clientWidth,H=wrap.clientHeight;if(!W||!H)return;LH=600*Math.max(1.05,Math.min(1.8,H/W));fitBox(cv,wrap,600/LH);
+    CS=Math.min(560/n,(LH-270-200)/n);OX=(600-CS*n)/2;OY=270+Math.max(0,(LH-270-200-CS*n)/2);}
+  const cen=(x,y)=>[OX+(x+.5)*CS,OY+(y+.5)*CS];
+  const edge=(x,y,d)=>{const[cx,cy]=cen(x,y);return[cx+V[d][0]*CS/2,cy+V[d][1]*CS/2];};
+  const tpos=()=>[OX+(tx+.5)*CS,OY+n*CS+100];
+  const hside=()=>cen(sx,0)[0]>300?-1:1;
+  function pipe(c,m,w){/* cano desenhado na origem (centro da célula), sem giro */
+    const L=CS/2;c.lineCap='butt';
+    const seg=(col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let d=0;d<4;d++)if(m&(1<<d)){c.moveTo(0,0);c.lineTo(V[d][0]*L,V[d][1]*L);}c.stroke();};
+    seg('#1b1340',w*1.36);seg('#7f8c99',w);seg('#c3ccd6',w*.55);
+    c.fillStyle='#1b1340';c.beginPath();c.arc(0,0,w*.68,0,TAU);c.fill();c.fillStyle='#8f9ba8';c.beginPath();c.arc(0,0,w*.52,0,TAU);c.fill();
+    for(let d=0;d<4;d++)if(m&(1<<d)){c.save();c.rotate(d*Math.PI/2);RR(c,-w*.72,-L,w*1.44,w*.42,4,'#5c6773',false);c.restore();}
+    c.fillStyle='#1b1340';c.beginPath();c.arc(0,0,w*.2,0,TAU);c.fill();}
+  function water(c,x,y,from,exits,f){const[cx,cy]=cen(x,y),L=CS/2,lw=CS*.15;
+    c.lineCap='round';const st=(a,b,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();};
+    const ex=[cx+V[from][0]*L,cy+V[from][1]*L],k1=Math.min(1,f*2);
+    const mid=[ex[0]+(cx-ex[0])*k1,ex[1]+(cy-ex[1])*k1];
+    [['#1864ab',lw],['#339af0',lw*.7],['#a5d8ff',lw*.25]].forEach(([col,w])=>{st(ex,mid,col,w);
+      if(f>.5){const k2=(f-.5)*2;exits.forEach(d=>st([cx,cy],[cx+V[d][0]*L*k2,cy+V[d][1]*L*k2],col,w));}});}
+  function faucet(c,t){const[x]=cen(sx,0),y=OY,open=!!flow;
+    c.lineCap='butt';
+    [['#1b1340',CS*.42],['#7f8c99',CS*.31],['#c3ccd6',CS*.17]].forEach(([col,w])=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y-58);c.lineTo(x,y);c.stroke();});
+    RR(c,x-CS*.28,y-12,CS*.56,14,4,'#5c6773',false);
+    /* caixa d'água */
+    RR(c,x-62,y-128,124,74,20,'#4dabf7');RR(c,x-50,y-118,100,20,10,'rgba(255,255,255,.45)',false);
+    c.fillStyle='#fff';c.font='900 30px "Lilita One","Baloo 2",system-ui,sans-serif';c.textAlign='center';c.fillText('💧',x,y-70);
+    /* registro (volante) */
+    const a=open?t*6:Math.sin(t*3)*.15,hx=x+hside()*96;c.save();c.translate(hx,y-90);c.rotate(a);
+    for(let k=0;k<4;k++){c.save();c.rotate(k*Math.PI/2);RR(c,-5,-30,10,30,4,'#c92a2a',false);c.restore();}
+    Cc(c,0,0,30,'rgba(0,0,0,0)',false);c.strokeStyle='#1b1340';c.lineWidth=5;c.beginPath();c.arc(0,0,28,0,TAU);c.stroke();c.strokeStyle='#fa5252';c.lineWidth=7;c.beginPath();c.arc(0,0,26,0,TAU);c.stroke();
+    Cc(c,0,0,9,'#ffd43b');c.restore();
+    if(!open&&!won){c.globalAlpha=.55+.45*Math.sin(t*5);c.fillStyle='#1b1340';c.font='800 20px "Lilita One","Baloo 2",system-ui,sans-serif';c.fillText('abrir',hx,y-44);c.globalAlpha=1;}
+    if(open){c.strokeStyle='#339af0';c.lineWidth=CS*.12;c.lineCap='round';c.beginPath();c.moveTo(x,y-50);c.lineTo(x,y);c.stroke();}}
+  function target(c,t){const[x0,y0]=tpos(),top=OY+n*CS;
+    [['#1b1340',CS*.42],['#7f8c99',CS*.31],['#c3ccd6',CS*.17]].forEach(([col,w])=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();c.moveTo(x0,top);c.lineTo(x0,top+38);c.stroke();});
+    if(flow&&flow.reached&&!flow.leaks.length&&flow.t/flow.dur>=flow.reached){c.strokeStyle='#339af0';c.lineWidth=CS*.12;c.lineCap='round';c.beginPath();c.moveTo(x0,top);c.lineTo(x0,top+50);c.stroke();
+      if(Math.random()<.3)drops.push({x:x0+(Math.random()-.5)*10,y:top+46,vx:(Math.random()-.5)*60,vy:60,t:.6});}
+    const f=tgtFill,x=0,y=0;c.save();c.translate(Math.max(105,Math.min(495,x0)),y0+30);c.scale(1.2,1.2);
+    if(tgt==='flor'){/* vaso: a terra molha, a flor levanta e abre */
+      const up=f,hx=x+16+(1-up)*34,hy=-104+(1-up)*52;
+      c.strokeStyle='#2b8a3e';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(x+12,y);c.quadraticCurveTo(x+12+(1-up)*10,-60,hx,hy);c.stroke();
+      E(c,x,-26,16,8,'#51cf66',-.6);E(c,x+28,-40,16,8,'#51cf66',.6);
+      const r=10+up*12;for(let i=0;i<6;i++){const a=i/6*TAU+t*.3*up;Cc(c,hx+Math.cos(a)*r,hy+Math.sin(a)*r,r*.75,up>.1?'#ff8fb8':'#c9a3b5',false);}Cc(c,hx,hy,r*.6,'#ffd43b');
+      P(c,'#e8590c',()=>{c.moveTo(x-38,y);c.lineTo(x+38,y);c.lineTo(x+28,y+54);c.lineTo(x-28,y+54);c.closePath();});RR(c,x-42,y-8,84,16,6,'#ff922b');
+      E(c,x,y-6,32,5,f>.3?'#5c3d2e':'#a07b55',0,false);}
+    else if(tgt==='pato'){/* banheira que enche, patinho sobe */
+      const bx=x-80,bw=160,by=y-6,bh=58;
+      RR(c,bx,by,bw,bh,26,'#f1f3f5');c.save();c.beginPath();rrPath(c,bx+8,by+6,bw-16,bh-12,20);c.clip();
+      c.fillStyle='#4dabf7';c.fillRect(bx,by+bh-6-f*(bh-14),bw,bh);c.restore();
+      const dy=by+bh-10-f*(bh-16)-14+Math.sin(t*3)*2*f;c.save();c.translate(x+20,dy);
+      E(c,0,0,26,17,'#ffd43b');Cc(c,16,-18,13,'#ffd43b');P(c,'#ff922b',()=>{c.moveTo(26,-20);c.lineTo(40,-16);c.lineTo(26,-12);});Cc(c,20,-22,3,'#1b1340',false);c.restore();
+      RR(c,bx+18,by+bh-4,12,16,4,'#adb5bd',false);RR(c,bx+bw-30,by+bh-4,12,16,4,'#adb5bd',false);
+      if(f>.6)for(let i=0;i<5;i++)Cc(c,bx+20+i*30,by+8+Math.sin(t*2+i)*3,8,'rgba(255,255,255,.9)',false);}
+    else{/* aquário que enche, peixe nada */
+      const ax=x-75,aw=150,ay=y-30,ah=90;
+      RR(c,ax,ay,aw,ah,14,'rgba(208,235,255,.6)');c.save();c.beginPath();rrPath(c,ax+6,ay+6,aw-12,ah-12,10);c.clip();
+      c.fillStyle='#4dabf7';const wl=ay+ah-6-f*(ah-20);c.fillRect(ax,wl,aw,ah);
+      const fx2=x+Math.sin(t*1.2)*40*f,fy=Math.max(wl+18,ay+ah-30-(f*20));c.save();c.translate(fx2,fy);c.scale(Math.cos(t*1.2)>=0?1:-1,1);
+      E(c,0,0,20,13,f>.2?'#ff922b':'#c0a080');P(c,f>.2?'#ff922b':'#c0a080',()=>{c.moveTo(-16,0);c.lineTo(-32,-12);c.lineTo(-32,12);c.closePath();});Cc(c,9,-3,4,'#1b1340',false);c.restore();
+      c.restore();RR(c,ax-6,ay+ah-6,aw+12,14,6,'#5c3d2e',false);
+      if(f>.5)for(let i=0;i<3;i++)Cc(c,x-40+i*35,ay+ah-20-((t*40+i*30)%(ah*f)),4,'rgba(255,255,255,.8)',false);}
+    c.restore();}
+  function draw(t){if(!cv.width)return;const c=ctx600(cv);
+    const g=c.createLinearGradient(0,0,0,LH);g.addColorStop(0,'#c5f6fa');g.addColorStop(1,'#8ce99a');c.fillStyle=g;c.fillRect(0,0,600,LH);
+    RR(c,OX-14,OY-14,CS*n+28,CS*n+28,26,'#a07b55');RR(c,OX-5,OY-5,CS*n+10,CS*n+10,18,'#e9d8b4',false);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){RR(c,OX+x*CS+3,OY+y*CS+3,CS-6,CS-6,10,(x+y)%2?'#f3e6c8':'#e6d3ab',false);}
+    if(glow){const[gx,gy]=cen(glow.x,glow.y);c.fillStyle=`rgba(255,212,59,${.35+.3*Math.sin(t*10)})`;c.beginPath();rrPath(c,gx-CS/2+2,gy-CS/2+2,CS-4,CS-4,12);c.fill();}
+    const w=CS*.3;
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const cl=cells[y][x],[cx,cy]=cen(x,y);c.save();c.translate(cx,cy);c.rotate(cl.ang);const s=1+cl.pop*.08;c.scale(s,s);pipe(c,cl.base,w);c.restore();}
+    if(flow){const T=flow.t/flow.dur;flow.wet.forEach(wc=>{const f=Math.max(0,Math.min(1,T-wc.depth));if(f>0)water(c,wc.x,wc.y,wc.from,wc.exits,f);});
+      flow.leaks.forEach(l=>{if(T<l.depth)return;const[px,py]=edge(l.x,l.y,l.d),k=Math.min(1,(T-l.depth)*.5);
+        E(c,px,py,CS*.22*k+6,CS*.16*k+4,'rgba(77,171,247,.85)',0,false);Cc(c,px,py,8+Math.sin(t*20)*3,'#a5d8ff',false);});}
+    drops.forEach(d=>{c.globalAlpha=Math.max(0,1-d.t);Cc(c,d.x,d.y,5,'#4dabf7',false);c.globalAlpha=1;});
+    faucet(c,t);target(c,t);Fx.draw(c,fx);}
+  function cellAt(x,y){const gx=Math.floor((x-OX)/CS),gy=Math.floor((y-OY)/CS);return gx>=0&&gy>=0&&gx<n&&gy<n?[gx,gy]:null;}
+  cv.addEventListener('pointerdown',e=>{audio();const[x,y]=logical(cv,e);if(won)return;
+    const[fxp]=cen(sx,0);if(Math.hypot(x-(fxp+hside()*96),y-(OY-90))<56||Math.hypot(x-fxp,y-(OY-90))<64){openTap();return;}
+    if(flow)return;const p=cellAt(x,y);if(!p)return;const cl=cells[p[1]][p[0]];cl.turns++;cl.pop=1;if(glow&&glow.x===p[0]&&glow.y===p[1])glow=null;
+    tone(640+Math.random()*80,0,.05,'square',.04);tone(900,.03,.04,'triangle',.04);});
+  $('cnOpen').addEventListener('click',()=>openTap());
+  $('cnHint').addEventListener('click',()=>{audio();if(won||flow)return;
+    const p=path.find(([x,y])=>{const c=cells[y][x];return c.base===7||mask(c)!==c.need;});
+    if(p){hints++;glow={x:p[0],y:p[1],t:3};say('Gire este cano!');}});
+  $('cnReset').addEventListener('click',()=>{audio();if(flow&&!won)return;newLevel();});
+  let started=false;
+  return{_s:()=>({cells,path,sx,tx,n,simulate,mask,openTap,get flow(){return flow},get won(){return won},level}),
+    active(v){if(v){layout();if(!started){started=true;newLevel();}loop.start();}else loop.stop();},resize:layout};
+})();
+
 /* =================== CONTAR =================== */
 const CONT_ITEMS=[
   {name:'Morango',s:'morango',p:'morangos',f:0},{name:'Cereja',s:'cereja',p:'cerejas',f:1},{name:'Uva',s:'cacho de uva',p:'cachos de uva',f:0},
@@ -4657,7 +4834,7 @@ const Passaros=(()=>{
     return dfs(b);}
   function newLevel(){
     level++;won=false;$('psLevel').textContent='Fase '+level;$('psOver').hidden=true;
-    const k=Math.min(8,2+level);
+    const k=Math.min(tune.passaros_cores_max,tune.passaros_cores_inicio-1+level);
     /* grupos de silhueta (desenhos novos): nunca dois passarinhos do mesmo formato na mesma fase */
     const SG=[2,0,4,2,3,6,3,3,1,6,7,3,4,4,5,5,3,3,3,4];
     const FB={red:'red',brown:'brown',green:'green',teal:'green',lime:'green',blue:'blue',indigo:'blue',yellow:'yellow',pink:'pink',purple:'purple',orange:'orange',black:'black',grey:'black',white:'white',cream:'white'};
@@ -4804,8 +4981,8 @@ const FIG=(()=>{
 
 /* =================== navegação =================== */
 let puzzleStarted=false;
-const VIEWS={'':'menu','quebra-cabeca':'app','comidinhas':'food','memoria':'mem','sombras':'shad','vestir':'dress','pares':'pares','formas':'formas','contar':'contar','banho':'banho','esconde':'esconde','cores':'cores','pontos':'pontos','horta':'horta','passaros':'passaros','cobras':'cobras','basquete':'basquete','futebol':'futebol','boliche':'boliche'};
-const MODS={cobras:Cobras,boliche:Boliche,futebol:Futebol,basquete:Basquete,memoria:Mem,pintar:Paint,sombras:Shad,baloes:Balloons,vestir:Dress,pares:Pares,formas:Formas,contar:Contar,piano:Piano,banho:Banho,esconde:Esconde,cores:Cores,pontos:Pontos,horta:Horta,carros:Carros,bichos:Bichos,aviao:Aviao,esfera:Esfera,passaros:Passaros};
+const VIEWS={'':'menu','quebra-cabeca':'app','comidinhas':'food','memoria':'mem','sombras':'shad','vestir':'dress','pares':'pares','formas':'formas','contar':'contar','banho':'banho','esconde':'esconde','cores':'cores','pontos':'pontos','horta':'horta','passaros':'passaros','cobras':'cobras','canos':'canos','basquete':'basquete','futebol':'futebol','boliche':'boliche'};
+const MODS={canos:Canos,cobras:Cobras,boliche:Boliche,futebol:Futebol,basquete:Basquete,memoria:Mem,pintar:Paint,sombras:Shad,baloes:Balloons,vestir:Dress,pares:Pares,formas:Formas,contar:Contar,piano:Piano,banho:Banho,esconde:Esconde,cores:Cores,pontos:Pontos,horta:Horta,carros:Carros,bichos:Bichos,aviao:Aviao,esfera:Esfera,passaros:Passaros};
 let curView='';
 function route(h=location.hash.slice(1)){
   const v=h in VIEWS?h:'';if(v!==curView){try{speechSynthesis.cancel();Mascot.hide();}catch(e){}sayLock=0;try{Music.duck(false);}catch(e){}}curView=v;try{Music.theme(MUSIC_OF[v]||'menu');}catch(e){}
