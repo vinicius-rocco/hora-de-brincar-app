@@ -20,6 +20,8 @@ window.CONFIG = {
   // Cobras
   canos_erros_sobe: { value: 2, min: 0, max: 6, step: 1 },        // vazamentos+dicas permitidos para subir de nível nos Canos
   frutas_tamanho: { value: 1.35, min: 0.8, max: 2, step: 0.05 },   // tamanho das frutas e bombas
+  frutas_bonus_ar: { value: 2, min: 1, max: 5, step: 1 },         // pontos por cortar um pedaço no ar (x2 no segundo corte)
+  frutas_bonus_pulo: { value: 260, min: 0, max: 600, step: 20 },   // quanto o pedaço cortado no ar pula para cima
   frutas_gravidade: { value: 900, min: 500, max: 1600, step: 50 },  // gravidade das frutas (px/s²)
   frutas_velocidade: { value: 0.75, min: 0.4, max: 1.5, step: 0.05 }, // velocidade geral das frutas
   frutas_intervalo: { value: 1.7, min: 0.8, max: 3, step: 0.1 },     // segundos entre levas de frutas

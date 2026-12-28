@@ -3522,11 +3522,20 @@ const Frutas=(()=>{
     for(const o of objs.slice()){const r=(o.kind==='bomba'?38:FR[o.kind].r)*tune.frutas_tamanho;if(!segHit(o,ax,ay,bx,by,r*.95))continue;objs.splice(objs.indexOf(o),1);
       if(o.kind==='bomba'){explode(o);return;}
       const F=FR[o.kind],good=ok(o.kind);
-      [-1,1].forEach(sd=>halves.push({kind:o.kind,x:o.x,y:o.y,vx:o.vx*.5+Math.cos(ang+Math.PI/2)*sd*140,vy:o.vy*.4+Math.sin(ang+Math.PI/2)*sd*140-60,a:o.a,va:sd*3,cut:ang-o.a,sd,t:0}));
+      [-1,1].forEach(sd=>halves.push({kind:o.kind,x:o.x,y:o.y,vx:o.vx*.5+Math.cos(ang+Math.PI/2)*sd*140,vy:o.vy*.4+Math.sin(ang+Math.PI/2)*sd*140-60,a:o.a,va:sd*3,cut:ang-o.a,sd,t:0,gen:1,s:1}));
       Fx.burst(fx,o.x,o.y,12,[F.j,F.in,'#ffffff'],260);splats.push({x:o.x,y:o.y,r:F.r*1.2,col:F.j,t:0,a:Math.random()*TAU});
       if(good){score++;combo.push(o);comboT=.35;pops.push({x:o.x,y:o.y,txt:'+1',col:'#2f9e44',t:0});tone(700+Math.random()*300,0,.08,'triangle',.09);tone(1300,.03,.05,'sine',.05);}
       else{score=Math.max(0,score-1);wrong++;pops.push({x:o.x,y:o.y,txt:'✖ -1',col:'#e03131',t:0,big:1});ruleFlash=Math.max(ruleFlash,1);tone(180,0,.2,'sawtooth',.07);
         if(t>sayT){sayT=t+3;say(rule.ty==='nao'?`Essa não! Não pode ${FR[rule.k].n}!`:'Essa não! Olhe o pedido lá em cima.');}}
+      upd();}
+    /* bônus: cortar de novo um pedaço que ainda está no ar */
+    for(const h of halves.slice()){if(h.t<.18||h.gen>=3||h.vy>500)continue;const F=FR[h.kind],r=F.r*tune.frutas_tamanho*h.s*.75;
+      if(!segHit(h,ax,ay,bx,by,r))continue;halves.splice(halves.indexOf(h),1);
+      [-1,1].forEach(sd=>halves.push({kind:h.kind,x:h.x,y:h.y,vx:h.vx*.4+Math.cos(ang+Math.PI/2)*sd*120,vy:Math.min(h.vy,0)-tune.frutas_bonus_pulo+Math.sin(ang+Math.PI/2)*sd*80,
+        a:h.a,va:sd*5,cut:ang-h.a,sd,t:0,gen:h.gen+1,s:h.s*.72}));
+      Fx.burst(fx,h.x,h.y,16,['#ffd43b','#ffffff',F.j],300);splats.push({x:h.x,y:h.y,r:F.r*.8,col:F.j,t:0,a:Math.random()*TAU});
+      if(ok(h.kind)){const b=tune.frutas_bonus_ar*h.gen;score+=b;pops.push({x:h.x,y:h.y-30,txt:`NO AR! +${b}`,col:'#fcc419',t:0,big:1});
+        [1319,1568,1976].forEach((f,i)=>tone(f,i*.05,.1,'sine',.09));if(t>sayT&&h.gen===1){sayT=t+4;say('Uau! Cortou no ar!');}}
       upd();}}
   function explode(o){state='boom';boom={x:o.x,y:o.y,t:0};shakeT=.7;
     Fx.burst(fx,o.x,o.y,50,['#ffd43b','#ff922b','#fa5252','#ffffff','#495057'],520);
@@ -3571,7 +3580,7 @@ const Frutas=(()=>{
     stroke2(c,()=>{c.moveTo(0,-44);c.quadraticCurveTo(10,-62,22,-60);},'#a07b55',4);
     const k=.6+.4*Math.sin(ph*30);Cc(c,22,-60,8*k+3,'#ffd43b',false);Cc(c,22,-60,4*k+1,'#fff',false);
     c.fillStyle=Math.sin(ph*8)>0?'#fa5252':'#ffffff';c.font='900 30px "Lilita One","Baloo 2",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('✖',0,4);}
-  function half(c,h){const F=FR[h.kind];c.save();c.translate(h.x,h.y);c.scale(tune.frutas_tamanho,tune.frutas_tamanho);c.rotate(h.a);c.rotate(h.cut);
+  function half(c,h){const F=FR[h.kind];c.save();c.translate(h.x,h.y);c.scale(tune.frutas_tamanho*h.s,tune.frutas_tamanho*h.s);c.rotate(h.a);c.rotate(h.cut);
     c.beginPath();c.rect(-90,h.sd<0?-90:0,180,90);c.clip();c.rotate(-h.cut);fruit(c,h.kind);c.rotate(h.cut);
     c.fillStyle=F.in;c.strokeStyle=OL;c.lineWidth=4;c.beginPath();c.ellipse(0,0,F.r*.9,8,0,0,TAU);c.fill();c.stroke();
     if(h.kind==='melancia'){c.fillStyle='#1b1340';[-24,-8,10,26].forEach(x=>{c.beginPath();c.ellipse(x,0,2.5,4,0,0,TAU);c.fill();});}
@@ -3611,7 +3620,7 @@ const Frutas=(()=>{
   cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pt(e),l=trail[trail.length-1];if(l&&Math.hypot(x-l.x,y-l.y)>3){slice(l.x,l.y,x,y);if(Math.hypot(x-l.x,y-l.y)>30)tone(300+Math.random()*200,0,.04,'triangle',.02);}trail.push({x,y,t:0});});
   const up=()=>{down=false;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   $('frGo').addEventListener('click',()=>{audio();start();});$('frAgain').addEventListener('click',()=>{audio();start();});
-  return{_s:()=>({get objs(){return objs},get state(){return state},get rule(){return rule},get score(){return score},slice,launch,ok,start}),
+  return{_s:()=>({get objs(){return objs},get halves(){return halves},get state(){return state},get rule(){return rule},get score(){return score},slice,launch,ok,start}),
     active(v){if(v){size();upd();if(state==='play'||state==='boom'){}loop.start();}else{loop.stop();if(state==='play'){state='menu';objs=[];rule=null;$('frStart').hidden=false;}}},resize:size};
 })();
 
