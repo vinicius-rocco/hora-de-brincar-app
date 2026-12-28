@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Brincar">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Hora de Brincar</title>
+<meta name="claude:search" content="Coleção de jogos infantis em português para celular: quebra-cabeça, memória, formas, cortar frutas, canos, esportes e outros. A criança escolhe um jogo na tela inicial colorida e brinca com o dedo, com narração em voz.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lilita+One&family=Nunito:wght@600;800&display=swap">
@@ -764,7 +765,7 @@ canvas.main,#frame,#bStage,#blStage{box-shadow:0 0 0 4px var(--ol),0 9px 0 var(-
 <div id="frutas" class="view" hidden>
   <header class="gh"><button class="back" data-go="">‹ Jogos</button><h1>Frutas</h1><span class="sp"></span><span class="pill" id="frScore">⭐ 0</span><span class="pill" id="frBest">🏆 0</span></header>
   <div class="wrapc" id="frWrap" style="touch-action:none"><canvas class="main" id="frCv" style="touch-action:none"></canvas></div>
-  <div class="over light" id="frStart"><div class="card"><h2>Cortar frutas</h2><p>Deslize o dedo para cortar.<br>Olhe o <b>pedido</b> lá em cima: ele muda!<br>Não corte a <b>bomba</b> 💣</p><button class="big" id="frGo">Começar ➜</button></div></div>
+  <div class="over light" id="frStart"><div class="card"><h2>Cortar frutas</h2><p>Deslize o dedo para cortar.<br>Olhe o <b>pedido</b> lá em cima: ele muda!<br>Não corte a <b>bomba vermelha</b> 💣<br>Corte só o <b>pavio</b> e ganhe bônus!</p><button class="big" id="frGo">Começar ➜</button></div></div>
   <div class="over light" id="frOver" hidden><div class="card"><h2>💥 Bum!</h2><p id="frText"></p><button class="big" id="frAgain">Jogar de novo ➜</button></div></div>
 </div>
 <div id="canos" class="view" hidden>
@@ -3460,7 +3461,8 @@ const Canos=(()=>{
 })();
 
 /* =================== CORTAR FRUTAS ===================
-   Deslize o dedo para cortar as frutas que sobem. Cortar a bomba explode e acaba a partida.
+   Deslize o dedo para cortar as frutas que sobem. Cortar a bomba explode e acaba a partida;
+   cortar só o pavio desarma a bomba e vale bônus. Com bomba na tela, tudo fica em câmera lenta.
    Atenção: um "pedido" no alto diz o que pode cortar (todas, só uma fruta, só uma cor, ou
    "não corte X"); ele muda durante o jogo. Cortar a fruta errada tira 1 ponto. */
 const Frutas=(()=>{
@@ -3477,7 +3479,7 @@ const Frutas=(()=>{
   const KINDS=Object.keys(FR);
   const CORES={vermelho:['vermelhas','#e03131'],amarelo:['amarelas','#f59f00'],verde:['verdes','#2f9e44'],laranja:['laranjas','#f76707'],roxo:['roxas','#7048e8']};
   let LH=900,objs=[],halves=[],fx=[],splats=[],trail=[],down=false,score=0,best=0,wrong=0,state='menu',t=0,nextSpawn=0,rule=null,ruleT=0,ruleFlash=0,
-    boom=null,shakeT=0,lvl=0,combo=[],comboT=0,pops=[],sayT=0,elapsed=0;
+    boom=null,shakeT=0,lvl=0,combo=[],comboT=0,pops=[],sayT=0,elapsed=0,slow=1,bombTip=false;
   try{best=+localStorage.getItem('hdb-frutas-recorde')||0;}catch(e){}
   const loop=Loop((dt,tt)=>{step(dt);draw(tt);});
   function size(){LH=raceSize(cv,wrap);}
@@ -3497,7 +3499,7 @@ const Frutas=(()=>{
     if(r.ty==='nao')return spoken?`Atenção! Corte tudo, menos ${FR[r.k].f?'a':'o'} ${FR[r.k].n}!`:`NÃO ${FR[r.k].n.toUpperCase()}`;
     return spoken?`Atenção! Agora só as frutas ${CORES[r.cor][0]}!`:`Só ${CORES[r.cor][0].toUpperCase()}`;}
   /* ---------- lançar ---------- */
-  function launch(kind){const g=tune.frutas_gravidade,x0=60+Math.random()*480,y0=LH+60,apex=LH*(.16+Math.random()*.3);
+  function launch(kind){const g=tune.frutas_gravidade,x0=60+Math.random()*480,y0=LH+60,apex=LH*(kind==='bomba'?.32+Math.random()*.18:.16+Math.random()*.3); /* a bomba não sobe até o pedido, para o pavio ficar à vista */
     const vy=-Math.sqrt(2*g*(y0-apex)),T=2*-vy/g,xt=120+Math.random()*360;
     objs.push({kind,x:x0,y:y0,vx:(xt-x0)/T,vy,a:Math.random()*TAU,va:(Math.random()-.5)*4,ph:Math.random()*6});}
   function wave(){const sp=1+lvl*.12;const n=1+Math.floor(Math.random()*Math.min(4,2+lvl*.5+elapsed/40));
@@ -3509,7 +3511,7 @@ const Frutas=(()=>{
       setTimeout(()=>{if(state==='play')launch(kind);},i*180/sp);}
     nextSpawn=t+Math.max(.7,tune.frutas_intervalo/sp-elapsed/200);}
   /* ---------- partida ---------- */
-  function start(){lvl=Adapt.get('frutas',4);objs=[];halves=[];splats=[];fx=[];pops=[];score=0;wrong=0;elapsed=0;boom=null;state='play';rule=null;
+  function start(){lvl=Adapt.get('frutas',4);objs=[];halves=[];splats=[];fx=[];pops=[];score=0;wrong=0;elapsed=0;slow=1;bombTip=false;boom=null;state='play';rule=null;
     $('frOver').hidden=true;$('frStart').hidden=true;upd();t=0;nextSpawn=1.2;newRule(true);}
   function upd(){$('frScore').textContent='⭐ '+score;$('frBest').textContent='🏆 '+best;}
   function over(){state='over';const rec=score>best;if(rec){best=score;try{localStorage.setItem('hdb-frutas-recorde',best);}catch(e){}}
@@ -3518,9 +3520,21 @@ const Frutas=(()=>{
     $('frOver').hidden=false;say(`Bum! A bomba explodiu. Você fez ${score} pontos!`+(rec?' É o seu recorde!':'')+Adapt.msg(rep.change),true);}
   /* ---------- corte ---------- */
   function segHit(o,ax,ay,bx,by,r){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;let k=((o.x-ax)*dx+(o.y-ay)*dy)/L;k=Math.max(0,Math.min(1,k));return Math.hypot(ax+dx*k-o.x,ay+dy*k-o.y)<r;}
+  /* pavio em coordenadas da bomba: base, meio e ponta acesa */
+  const PAVIO=[[0,-50],[4,-68],[14,-82],[30,-90]];
+  /* anda pelo risco do dedo e diz o que ele tocou primeiro: 'pavio', 'corpo' ou null */
+  function bombHit(o,ax,ay,bx,by){const z=tune.frutas_tamanho,n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/5));
+    for(let i=0;i<=n;i++){const p={x:ax+(bx-ax)*i/n,y:ay+(by-ay)*i/n};
+      for(let j=1;j<PAVIO.length;j++){const a=PAVIO[j-1],b=PAVIO[j];if(segHit(p,o.x+a[0]*z,o.y+a[1]*z,o.x+b[0]*z,o.y+b[1]*z,tune.frutas_pavio_folga))return'pavio';}
+      if(Math.hypot(p.x-o.x,p.y-o.y)<36*z)return'corpo';}
+    return null;}
+  function defuse(o){const z=tune.frutas_tamanho,b=tune.frutas_bonus_pavio,x=o.x+16*z,y=o.y-80*z;o.def=true;o.vy=Math.min(o.vy,-120);
+    score+=b;upd();Fx.burst(fx,x,y,26,['#ffd43b','#ffffff','#ff922b','#69db7c'],320);pops.push({x:Math.max(150,Math.min(450,o.x)),y:y-20,txt:`PAVIO! +${b}`,col:'#69db7c',t:0,big:1});
+    [784,1047,1319,1568].forEach((f,i)=>tone(f,i*.07,.14,'sine',.1));sayT=t+3;say('Boa! Você desarmou a bomba!',true);}
   function slice(ax,ay,bx,by){if(state!=='play')return;const ang=Math.atan2(by-ay,bx-ax);
-    for(const o of objs.slice()){const r=(o.kind==='bomba'?38:FR[o.kind].r)*tune.frutas_tamanho;if(!segHit(o,ax,ay,bx,by,r*.95))continue;objs.splice(objs.indexOf(o),1);
-      if(o.kind==='bomba'){explode(o);return;}
+    for(const o of objs.slice()){
+      if(o.kind==='bomba'){if(o.def)continue;const hit=bombHit(o,ax,ay,bx,by);if(hit==='pavio')defuse(o);else if(hit){objs.splice(objs.indexOf(o),1);explode(o);return;}continue;}
+      const r=FR[o.kind].r*tune.frutas_tamanho;if(!segHit(o,ax,ay,bx,by,r*.95))continue;objs.splice(objs.indexOf(o),1);
       const F=FR[o.kind],good=ok(o.kind);
       [-1,1].forEach(sd=>halves.push({kind:o.kind,x:o.x,y:o.y,vx:o.vx*.5+Math.cos(ang+Math.PI/2)*sd*140,vy:o.vy*.4+Math.sin(ang+Math.PI/2)*sd*140-60,a:o.a,va:sd*3,cut:ang-o.a,sd,t:0,gen:1,s:1}));
       Fx.burst(fx,o.x,o.y,12,[F.j,F.in,'#ffffff'],260);splats.push({x:o.x,y:o.y,r:F.r*1.2,col:F.j,t:0,a:Math.random()*TAU});
@@ -3544,10 +3558,16 @@ const Frutas=(()=>{
   function noiseBoom(){if(!ac||!BUS)return;const n=ac.sampleRate*.8,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
     const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;g.gain.value=.5;s.buffer=b;s.connect(f).connect(g).connect(BUS.sfx);s.start();}
   /* ---------- passo ---------- */
-  function step(dt){fx=Fx.step(fx,dt);trail=trail.filter(p=>(p.t+=dt)<.16);shakeT=Math.max(0,shakeT-dt);ruleFlash=Math.max(0,ruleFlash-dt);
+  function step(dt){
+    /* câmera lenta leve enquanto houver bomba acesa na tela */
+    const danger=state==='play'&&objs.some(o=>o.kind==='bomba'&&!o.def&&o.y<LH+50);
+    if(danger&&!bombTip){bombTip=true;tone(520,0,.18,'sine',.08);tone(330,.14,.3,'sine',.08);if(t>sayT){sayT=t+3;say('Olha a bomba! Corte só o pavio!',true);}}
+    slow+=((danger?tune.frutas_bomba_lenta:1)-slow)*Math.min(1,dt*7);
+    fx=Fx.step(fx,dt);trail=trail.filter(p=>(p.t+=dt)<.16);shakeT=Math.max(0,shakeT-dt);ruleFlash=Math.max(0,ruleFlash-dt);
     pops=pops.filter(p=>(p.t+=dt)<.9);splats=splats.filter(s=>(s.t+=dt)<2.5);
     if(comboT>0){comboT-=dt;if(comboT<=0){if(combo.length>=3){const b=combo.length-1;score+=b;upd();const c=combo[combo.length-1];pops.push({x:c.x,y:c.y-40,txt:`COMBO +${b}!`,col:'#f08c00',t:0,big:1});cheerSmall();}combo=[];}}
     if(boom)boom.t+=dt;
+    dt*=slow;
     const sl=state==='boom'?.25:1,g=tune.frutas_gravidade*tune.frutas_velocidade*(1+lvl*.06);
     if(state==='play'){t+=dt;elapsed+=dt;ruleT-=dt;if(ruleT<=0)newRule(false);if(t>=nextSpawn)wave();}
     const k=Math.sqrt(tune.frutas_velocidade*(1+lvl*.06))*sl;
@@ -3576,10 +3596,15 @@ const Frutas=(()=>{
       for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*16,-40);c.quadraticCurveTo(i*16+10,0,i*16,40);c.stroke();}c.restore();c.lineWidth=5;c.strokeStyle=OL;c.beginPath();c.ellipse(0,0,52,40,0,0,TAU);c.stroke();}
     else if(kind==='limao'){P(c,'#82c91e',()=>{c.moveTo(-44,0);c.quadraticCurveTo(-40,-34,0,-34);c.quadraticCurveTo(40,-34,44,0);c.quadraticCurveTo(40,34,0,34);c.quadraticCurveTo(-40,34,-44,0);});
       E(c,-12,-14,10,6,'rgba(255,255,255,.4)',-.3,false);}}
-  function bomb(c,ph){Cc(c,0,0,36,'#343a40');E(c,-12,-12,10,7,'rgba(255,255,255,.35)',-.6,false);RR(c,-10,-44,20,12,4,'#868e96');
-    stroke2(c,()=>{c.moveTo(0,-44);c.quadraticCurveTo(10,-62,22,-60);},'#a07b55',4);
-    const k=.6+.4*Math.sin(ph*30);Cc(c,22,-60,8*k+3,'#ffd43b',false);Cc(c,22,-60,4*k+1,'#fff',false);
-    c.fillStyle=Math.sin(ph*8)>0?'#fa5252':'#ffffff';c.font='900 30px "Lilita One","Baloo 2",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('✖',0,4);}
+  function bomb(c,ph,def){
+    if(!def){const q=.5+.5*Math.sin(ph*8);c.globalAlpha*=.28+.3*q;Cc(c,0,0,46+6*q,'#ffd43b',false);c.globalAlpha=1;}
+    Cc(c,0,0,36,def?'#868e96':'#f01e1e');E(c,-14,-16,10,6,'rgba(255,255,255,.55)',-.6,false);RR(c,-11,-46,22,13,4,def?'#adb5bd':'#ffd43b');
+    if(def){ /* desarmada: cinza e sorrindo */
+      Cc(c,-11,-2,4,OL,false);Cc(c,11,-2,4,OL,false);stroke2(c,()=>{c.arc(0,4,13,.25,Math.PI-.25);},OL,4);
+      stroke2(c,()=>{c.moveTo(0,-46);c.lineTo(2,-56);},'#fff3bf',6);return;}
+    const fuse=()=>{c.moveTo(0,-46);c.bezierCurveTo(2,-68,8,-88,30,-90);};stroke2(c,fuse,OL,12);stroke2(c,fuse,'#fff3bf',6);
+    const k=.6+.4*Math.sin(ph*30);Cc(c,30,-90,11*k+4,'#ff922b',false);Cc(c,30,-90,7*k+3,'#ffd43b',false);Cc(c,30,-90,4*k+1,'#fff',false);
+    c.fillStyle='#ffffff';c.strokeStyle=OL;c.lineWidth=6;c.lineJoin='round';c.font='900 34px "Lilita One","Baloo 2",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.strokeText('✖',0,5);c.fillText('✖',0,5);}
   function half(c,h){const F=FR[h.kind];c.save();c.translate(h.x,h.y);c.scale(tune.frutas_tamanho*h.s,tune.frutas_tamanho*h.s);c.rotate(h.a);c.rotate(h.cut);
     c.beginPath();c.rect(-90,h.sd<0?-90:0,180,90);c.clip();c.rotate(-h.cut);fruit(c,h.kind);c.rotate(h.cut);
     c.fillStyle=F.in;c.strokeStyle=OL;c.lineWidth=4;c.beginPath();c.ellipse(0,0,F.r*.9,8,0,0,TAU);c.fill();c.stroke();
@@ -3597,7 +3622,7 @@ const Frutas=(()=>{
     c.save();if(shakeT>0)c.translate((Math.random()-.5)*24*shakeT,(Math.random()-.5)*24*shakeT);
     splats.forEach(s=>{c.globalAlpha=Math.max(0,.55-s.t*.22);c.fillStyle=s.col;c.beginPath();for(let i=0;i<12;i++){const a=s.a+i/12*TAU,r=s.r*(i%2?.55:1);c.lineTo(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r);}c.fill();c.globalAlpha=1;});
     halves.forEach(h=>half(c,h));
-    objs.forEach(o=>{c.save();c.translate(o.x,o.y);c.scale(tune.frutas_tamanho,tune.frutas_tamanho);c.rotate(o.a);if(o.kind==='bomba'){c.rotate(-o.a);bomb(c,o.ph);}else fruit(c,o.kind,o.ph);c.restore();});
+    objs.forEach(o=>{c.save();c.translate(o.x,o.y);c.scale(tune.frutas_tamanho,tune.frutas_tamanho);c.rotate(o.a);if(o.kind==='bomba'){c.rotate(-o.a);bomb(c,o.ph,o.def);}else fruit(c,o.kind,o.ph);c.restore();});
     Fx.draw(c,fx);
     if(trail.length>1){c.lineCap='round';c.lineJoin='round';for(let pass=0;pass<2;pass++){c.strokeStyle=pass?'#ffffff':'rgba(165,216,255,.6)';c.lineWidth=pass?6:16;c.beginPath();trail.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();}}
     pops.forEach(p=>{c.globalAlpha=Math.max(0,1-p.t/.9);c.font=`900 ${p.big?40:32}px "Lilita One","Baloo 2",system-ui,sans-serif`;c.textAlign='center';c.lineWidth=7;c.strokeStyle=OL;c.strokeText(p.txt,p.x,p.y-p.t*60);c.fillStyle=p.col;c.fillText(p.txt,p.x,p.y-p.t*60);c.globalAlpha=1;});
@@ -3620,7 +3645,7 @@ const Frutas=(()=>{
   cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pt(e),l=trail[trail.length-1];if(l&&Math.hypot(x-l.x,y-l.y)>3){slice(l.x,l.y,x,y);if(Math.hypot(x-l.x,y-l.y)>30)tone(300+Math.random()*200,0,.04,'triangle',.02);}trail.push({x,y,t:0});});
   const up=()=>{down=false;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   $('frGo').addEventListener('click',()=>{audio();start();});$('frAgain').addEventListener('click',()=>{audio();start();});
-  return{_s:()=>({get objs(){return objs},get halves(){return halves},get state(){return state},get rule(){return rule},get score(){return score},slice,launch,ok,start}),
+  return{_s:()=>({get objs(){return objs},get halves(){return halves},get state(){return state},get rule(){return rule},get score(){return score},get slow(){return slow},slice,launch,ok,start}),
     active(v){if(v){size();upd();if(state==='play'||state==='boom'){}loop.start();}else{loop.stop();if(state==='play'){state='menu';objs=[];rule=null;$('frStart').hidden=false;}}},resize:size};
 })();
 
