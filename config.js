@@ -22,13 +22,14 @@ window.CONFIG = {
   frutas_tamanho: { value: 1.35, min: 0.8, max: 2, step: 0.05 },   // tamanho das frutas e bombas
   frutas_bonus_ar: { value: 2, min: 1, max: 5, step: 1 },         // pontos por cortar um pedaço no ar (x2 no segundo corte)
   frutas_bonus_pulo: { value: 260, min: 0, max: 600, step: 20 },   // quanto o pedaço cortado no ar pula para cima
+  frutas_aviso_seg: { value: 2.4, min: 1, max: 5, step: 0.2 },      // segundos do aviso grande quando o pedido muda
   frutas_gravidade: { value: 900, min: 500, max: 1600, step: 50 },  // gravidade das frutas (px/s²)
   frutas_velocidade: { value: 0.75, min: 0.4, max: 1.5, step: 0.05 }, // velocidade geral das frutas
   frutas_intervalo: { value: 1.7, min: 0.8, max: 3, step: 0.1 },     // segundos entre levas de frutas
   frutas_bombas: { value: 0.12, min: 0, max: 0.4, step: 0.01 },      // chance de cada objeto ser bomba
   frutas_bomba_lenta: { value: 0.6, min: 0.3, max: 1, step: 0.05 },  // velocidade com bomba na tela (1 = sem câmera lenta)
   frutas_bonus_pavio: { value: 5, min: 1, max: 20, step: 1 },        // pontos por cortar só o pavio da bomba
-  frutas_pavio_folga: { value: 24, min: 10, max: 40, step: 2 },      // distância (px) do dedo que ainda vale como pavio
+  frutas_pavio_folga: { value: 34, min: 10, max: 60, step: 2 },      // distância (px) do dedo que ainda vale como pavio
   frutas_regra_seg: { value: 14, min: 6, max: 30, step: 1 },         // segundos até o pedido mudar
   cobras_quantidade: { value: 1, min: 0.25, max: 1.5, step: 0.05 },  // multiplica as cobras de cada fase
   cobras_velocidade: { value: 11, min: 4, max: 20, step: 1 },        // quadradinhos por segundo
