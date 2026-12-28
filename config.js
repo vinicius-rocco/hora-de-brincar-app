@@ -18,6 +18,13 @@ window.CONFIG = {
   memoria_entrada: { value: 1.2, min: 0.6, max: 3, step: 0.1 },   // segundos da animação das figuras chegando e misturando
   memoria_ver: { value: 1.2, min: 0.4, max: 5, step: 0.1 },        // segundos com as figuras à mostra antes de virar
   // Cobras
+  canos_erros_sobe: { value: 2, min: 0, max: 6, step: 1 },        // vazamentos+dicas permitidos para subir de nível nos Canos
+  frutas_tamanho: { value: 1.35, min: 0.8, max: 2, step: 0.05 },   // tamanho das frutas e bombas
+  frutas_gravidade: { value: 900, min: 500, max: 1600, step: 50 },  // gravidade das frutas (px/s²)
+  frutas_velocidade: { value: 0.75, min: 0.4, max: 1.5, step: 0.05 }, // velocidade geral das frutas
+  frutas_intervalo: { value: 1.7, min: 0.8, max: 3, step: 0.1 },     // segundos entre levas de frutas
+  frutas_bombas: { value: 0.12, min: 0, max: 0.4, step: 0.01 },      // chance de cada objeto ser bomba
+  frutas_regra_seg: { value: 14, min: 6, max: 30, step: 1 },         // segundos até o pedido mudar
   cobras_quantidade: { value: 1, min: 0.25, max: 1.5, step: 0.05 },  // multiplica as cobras de cada fase
   cobras_velocidade: { value: 11, min: 4, max: 20, step: 1 },        // quadradinhos por segundo
   // Passarinhos
