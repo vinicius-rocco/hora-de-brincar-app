@@ -18,6 +18,7 @@ window.CONFIG = {
   memoria_entrada: { value: 1.2, min: 0.6, max: 3, step: 0.1 },   // segundos da animação das figuras chegando e misturando
   memoria_ver: { value: 1.2, min: 0.4, max: 5, step: 0.1 },        // segundos com as figuras à mostra antes de virar
   // Cobras
+  canos_reset_min: { value: 5, min: 1, max: 60, step: 1 },        // minutos com o app fechado/escondido para os Canos voltarem à fase 1
   canos_erros_sobe: { value: 2, min: 0, max: 6, step: 1 },        // vazamentos+dicas permitidos para subir de nível nos Canos
   frutas_tamanho: { value: 1.35, min: 0.8, max: 2, step: 0.05 },   // tamanho das frutas e bombas
   frutas_bonus_ar: { value: 2, min: 1, max: 5, step: 1 },         // pontos por cortar um pedaço no ar (x2 no segundo corte)
