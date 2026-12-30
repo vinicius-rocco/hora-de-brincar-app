@@ -3300,7 +3300,9 @@ const Canos=(()=>{
   const rotM=(m,r)=>((m<<r)|(m>>(4-r)))&15;
   const opp=d=>(d+2)%4;
   /* fase: [grade, fração do caminho já certa no início, chance de cano em T entre os enfeites] */
-  const LV=[[4,.4,0],[4,.2,0],[5,.2,0],[5,0,.1],[6,0,.12],[6,0,.18],[7,0,.2],[7,0,.25],[8,0,.28],[8,0,.32]];
+  const LV=[[3,.5,0],[3,.3,0],[3,0,0],[4,.4,0],[4,.2,0],[4,0,0],[5,.2,0],[5,0,0],[5,0,.1],[6,0,.12],[6,0,.18],[7,0,.22],[7,0,.28],[8,0,.3]];
+  /* tamanho do caminho por fase (canos que a água precisa atravessar) */
+  const PL=[4,4,5,5,6,7,7,8,9,10,11,12,13,15];
   const TARGETS=['flor','pato','peixe'];
   let n=4,cells=[],path=[],sx=0,tx=0,CS=100,OX=20,OY=150,LH=900,fx=[],level=0,stars=0;
   let flow=null,won=false,fails=0,hints=0,t0=0,glow=null,timers=[],tgt='flor',tgtFill=0,tgtI=0,drops=[];
@@ -3308,7 +3310,7 @@ const Canos=(()=>{
   const mask=c=>rotM(c.base,c.turns&3);
   function genPath(){
     for(let tries=0;tries<400;tries++){
-      const s=Math.floor(Math.random()*n),e=Math.floor(Math.random()*n),minL=Math.round(n*(1.5+level*.06)),maxL=Math.round(n*n*.6);
+      const s=Math.floor(Math.random()*n),e=Math.floor(Math.random()*n),minL=PL[level],maxL=PL[level]+2;
       const seen=new Set(),out=[];let budget=4000;
       const dfs=(x,y)=>{if(--budget<0)return false;out.push([x,y]);seen.add(x+','+y);
         if(x===e&&y===n-1&&out.length>=minL)return true;
@@ -3319,7 +3321,7 @@ const Canos=(()=>{
     sx=0;tx=0;const o=[];for(let y=0;y<n;y++)o.push([0,y]);return o;}
   function side(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];return V.findIndex(v=>v[0]===dx&&v[1]===dy);}
   function newLevel(){
-    timers.forEach(clearTimeout);timers=[];level=Adapt.get('canos',LV.length-1);const[N,pre,tP]=LV[level];n=N;
+    timers.forEach(clearTimeout);timers=[];level=Adapt.get('canos2',LV.length-1);const[N,pre,tP]=LV[level];n=N;
     path=genPath();cells=[];
     for(let y=0;y<n;y++){cells.push([]);for(let x=0;x<n;x++){const r=Math.random();
       const base=r<tP?7:r<tP+(1-tP)*.45?5:3;cells[y].push({base,turns:Math.floor(Math.random()*4),ang:0,need:null,path:false,pop:0});}}
@@ -3329,7 +3331,7 @@ const Canos=(()=>{
       if(Math.random()<pre){while(mask(c)!==M)c.turns++;}});
     /* nunca começa resolvido: pelo menos 3 canos do caminho errados */
     const wrong=()=>path.filter(([x,y])=>mask(cells[y][x])!==cells[y][x].need);
-    let guard=0;while(wrong().length<Math.min(3,path.length)&&guard++<50){const[x,y]=path[Math.floor(Math.random()*path.length)];cells[y][x].turns++;}
+    let guard=0;while(wrong().length<Math.min(level<2?2:3,path.length)&&guard++<50){const[x,y]=path[Math.floor(Math.random()*path.length)];cells[y][x].turns++;}
     cells.forEach(r=>r.forEach(c=>{c.turns&=3;c.ang=c.turns*Math.PI/2;}));
     flow=null;won=false;fails=0;hints=0;glow=null;tgtFill=0;drops=[];t0=performance.now();
     tgt=TARGETS[tgtI++%TARGETS.length];
@@ -3364,7 +3366,7 @@ const Canos=(()=>{
       if(!won){won=true;stars++;$('cnStars').textContent='★ '+stars;const secs=(performance.now()-t0)/1000;
         /* cada fase vencida sobe um nível (canos aumentam); muitos erros descem um */
         const ch=fails+hints<=tune.canos_erros_sobe?1:fails+hints>=tune.adapt_erros_ruim+1?-1:0,nl=Math.max(0,Math.min(LV.length-1,level+ch));
-        try{localStorage.setItem('hdb-nivel-canos',nl);}catch(e){}const rep={change:nl-level};
+        try{localStorage.setItem('hdb-nivel-canos2',nl);}catch(e){}const rep={change:nl-level};
         timers.push(setTimeout(()=>{cheer();const[cx,cy]=tpos();Fx.burst(fx,cx,cy-40,50,['#4dabf7','#a5d8ff','#ffffff','#ffd43b','#ff8fb8']);
           say({flor:'A florzinha bebeu água e cresceu!',pato:'A banheira encheu! O patinho adorou!',peixe:'O aquário encheu! O peixinho está feliz!'}[tgt]+(rep.change>0?' Agora vem mais canos!':Adapt.msg(rep.change)),true);},500));
         timers.push(setTimeout(()=>newLevel(),4200));}}
