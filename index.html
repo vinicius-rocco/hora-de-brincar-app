@@ -3369,13 +3369,13 @@ const Canos=(()=>{
     if(seen.has(x0+','+y0))return null;return dfs(x0,y0)?out:null;}
   const bits=m=>(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1);
   /* hardcore: a água sai por uma torneira e precisa encher 2 ou mais alvos, então o caminho se divide (canos em T) */
-  function genHard(){const h=Math.min(hardTier-1,4);n=[6,7,7,8,8][h];const K=[2,2,3,3,4][h];
+  function genHard(){const h=Math.min(hardTier-1,4);n=[8,9,9,10,10][h];const K=[4,4,5,5,5][h];
     for(let tries=0;tries<200;tries++){
       const cols=shuffle([...Array(n).keys()]),tg=[];for(const x of cols){if(tg.length<K&&tg.every(t=>Math.abs(t-x)>=2))tg.push(x);}
       if(tg.length<K)continue;tg.sort((a,b)=>a-b);
       const s0=Math.floor(Math.random()*n),main=tg[Math.floor(Math.random()*K)];
       const others=tg.filter(t=>t!==main),blk=new Set(others.map(t=>t+','+(n-1)));
-      const p0=dfsPath(s0,0,main,n-1,blk,n+2,n*2+2);if(!p0)continue;
+      const p0=dfsPath(s0,0,main,n-1,blk,n+4,n*3);if(!p0)continue;
       const conn=new Map(),add=(x,y,d)=>{const k=x+','+y;conn.set(k,(conn.get(k)||0)|(1<<d));};
       const link=(pth)=>{for(let i=0;i+1<pth.length;i++){const d=side(pth[i],pth[i+1]);add(pth[i][0],pth[i][1],d);add(pth[i+1][0],pth[i+1][1],opp(d));}};
       add(s0,0,0);link(p0);add(main,n-1,2);
@@ -3416,14 +3416,14 @@ const Canos=(()=>{
     const what={flor:'a florzinha',pato:'a banheira do patinho',peixe:'o aquário do peixinho'}[tgt];
     say(stars===0?`Gire os canos para a água chegar até ${what}. Depois abra a torneira!`:`Agora leve a água até ${what}!`,true);}
   function newHard({conn,tg}){
-    const tP=.3+.05*Math.min(hardTier-1,4);cells=[];path=[];
+    const tP=.4+.05*Math.min(hardTier-1,4);cells=[];path=[];
     for(let y=0;y<n;y++){cells.push([]);for(let x=0;x<n;x++){const r=Math.random();
       const base=r<tP?7:r<tP+(1-tP)*.45?5:3;cells[y].push({base,turns:Math.floor(Math.random()*4),ang:0,need:null,path:false,pop:0});}}
     for(const[k,M]of conn){const[x,y]=k.split(',').map(Number),c=cells[y][x],b=bits(M);
       c.path=true;c.need=M;c.base=b===4?15:b===3?7:(M===5||M===10)?5:3;c.turns=Math.floor(Math.random()*4);path.push([x,y]);}
     /* pelo menos metade dos canos do caminho começam errados */
     const wrong=()=>path.filter(([x,y])=>mask(cells[y][x])!==cells[y][x].need);
-    let guard=0;while(wrong().length<Math.ceil(path.length*.6)&&guard++<400){const[x,y]=path[Math.floor(Math.random()*path.length)];if(cells[y][x].base!==15)cells[y][x].turns++;}
+    let guard=0;while(wrong().length<Math.ceil(path.length*.8)&&guard++<600){const[x,y]=path[Math.floor(Math.random()*path.length)];if(cells[y][x].base!==15)cells[y][x].turns++;}
     cells.forEach(r=>r.forEach(c=>{c.turns&=3;c.ang=c.turns*Math.PI/2;}));
     flow=null;won=false;fails=0;hints=0;glow=null;tgtFill=0;drops=[];t0=performance.now();
     setOuts(tg);
@@ -5153,6 +5153,10 @@ function chirp(f=1800,d=.12){if(!ac||!BUS)return;const t=ac.currentTime,o=ac.cre
 const Passaros=(()=>{
   const cv=$('psCv'),wrap=$('psWrap'),CAP=4;
   let LH=900,level=0,brs=[],sel=null,busy=0,undo=[],undoN=5,extraN=1,fx=[],bg=null,bgKey='',history=[],won=false;
+  /* modo hardcore secreto: toque os galhos esquerda e direita da 1ª camada, esquerda e direita da 2ª,
+     depois direita e esquerda da 1ª. Abre na hora uma fase com o triplo de cores, sem desfazer nem galho extra.
+     Repetir o código com o app aberto deixa ainda mais difícil. Vale só para essa fase. */
+  let hard=false,hardTier=0,code=[],codeT=0;const CODE=[0,1,2,3,1,0];
   const loop=Loop((dt,t)=>{step(dt,t);draw(t);});
   function solvable(b){const seen=new Set();let nodes=0;
     const done=x=>x.length===0||(x.length===CAP&&x.every(v=>v===x[0]));
@@ -5161,9 +5165,11 @@ const Passaros=(()=>{
         for(let j=0;j<s.length;j++){if(j===i)continue;const d=s[j];if(d.length>=CAP)continue;if(d.length&&d[d.length-1]!==top)continue;if(!d.length&&g===a.length)continue;
           const m=Math.min(g,CAP-d.length),ns=s.map(x=>x.slice());for(let q=0;q<m;q++)ns[j].push(ns[i].pop());if(dfs(ns))return true;}}return false;}
     return dfs(b);}
-  function newLevel(){
-    level++;won=false;$('psLevel').textContent='Fase '+level;$('psOver').hidden=true;
-    const k=Math.min(tune.passaros_cores_max,tune.passaros_cores_inicio-1+level);
+  function newLevel(hardMode){
+    hard=!!hardMode;if(!hard)level++;won=false;$('psLevel').textContent=hard?'🔥 '+hardTier:'Fase '+level;$('psOver').hidden=true;
+    const kN=Math.min(tune.passaros_cores_max,tune.passaros_cores_inicio-1+Math.max(1,level));
+    if(hard){newHard(Math.min(BIRDS.length,kN*3+2*(hardTier-1)));return;}
+    const k=kN;
     /* grupos de silhueta (desenhos novos): nunca dois passarinhos do mesmo formato na mesma fase */
     const SG=[2,0,4,2,3,6,3,3,1,6,7,3,4,4,5,5,3,3,3,4];
     const FB={red:'red',brown:'brown',green:'green',teal:'green',lime:'green',blue:'blue',indigo:'blue',yellow:'yellow',pink:'pink',purple:'purple',orange:'orange',black:'black',grey:'black',white:'white',cream:'white'};
@@ -5182,9 +5188,22 @@ const Passaros=(()=>{
     sel=null;busy=0;undo=[];undoN=5;extraN=1;updBtns();layout(true);
     say(level===1?'Toque num galho e depois em outro para levar os passarinhos. Junte quatro da mesma cor!':`Fase ${level}!`,true);
   }
+  /* hardcore: o triplo de cores (pode repetir o formato do passarinho em outra cor), 2 galhos vazios para ter solução */
+  function newHard(k){
+    const species=shuffle(BIRDS.map((b,i)=>i)).slice(0,k);let arr;
+    for(let tries=0;tries<30;tries++){const pool=shuffle(species.flatMap(s=>[s,s,s,s]));arr=[];for(let i=0;i<k;i++)arr.push(pool.slice(i*CAP,i*CAP+CAP));arr.push([],[]);
+      if(arr.some(x=>x.length===CAP&&x.every(v=>v===x[0])))continue;if(solvable(arr))break;}
+    brs=arr.map((x,i)=>({birds:x.map(sp=>({sp,x:i%2?700:-100,y:200,fly:null,ph:Math.random()*6,bl:Math.random()*4})),bx:null,by:null,out:0,leaving:0}));
+    sel=null;busy=0;undo=[];undoN=0;extraN=0;updBtns();layout(true);
+    [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.12,'square',.07));
+    say(`Modo hardcore! ${k} cores de passarinho. Sem desfazer!`,true);}
+  /* confere o código secreto a cada toque num galho */
+  function secret(i){const now=performance.now();if(now-codeT>10000)code=[];codeT=now;
+    code.push(i);while(code.length&&CODE.slice(0,code.length).some((v,q)=>v!==code[q]))code.shift();
+    if(code.length===CODE.length){code=[];hardTier++;newLevel(true);return true;}return false;}
   function updBtns(){$('psUndoN').textContent=undoN;$('psUndo').disabled=!undoN||!undo.length;$('psAddN').textContent=extraN;$('psAdd').disabled=!extraN||brs.filter(b=>!b.birds.length&&!b.leaving).length>=2;}
-  function geom(){const n=brs.length,rows=Math.max(3,Math.ceil(n/2)),top=LH*.1,bot=LH*.93,rowH=(bot-top)/rows,L=600*.5;
-    const sz=Math.min((L-44)/CAP/78,rowH/140,1.25);return{rows,top,rowH,L,sz};}
+  function geom(){const n=brs.length,rows=Math.max(3,Math.ceil(n/2)),top=LH*(hard?.15:.1),bot=LH*.95,rowH=(bot-top)/rows,L=600*.5;
+    const sz=Math.min((L-44)/CAP/78,rowH/(hard?175:140),1.25);return{rows,top,rowH,L,sz};}
   function bpos(i){const G=geom(),side=i%2,row=Math.floor(i/2);return{side,x:side?600-G.L:0,y:G.top+(row+.62)*G.rowH+(side?G.rowH*.18:0),L:G.L};}
   function slot(i,j){const p=bpos(i),G=geom(),step=(p.L-50)/CAP,x=p.side?600-(30+(j+.5)*step):30+(j+.5)*step;return{x,y:p.y-6,dir:p.side?-1:1,s:G.sz};}
   function layout(snap){brs.forEach((b,i)=>{const p=bpos(i);if(snap||b.bx==null){b.bx=p.x;b.by=p.y;}b.birds.forEach((d,j)=>{if(snap){const s=slot(i,j);d.x=s.x+(p.side?300:-300);d.y=s.y-200-Math.random()*200;d.fly={t:-Math.random()*.6,sx:d.x,sy:d.y};}});});}
@@ -5213,7 +5232,7 @@ const Passaros=(()=>{
     /* no máximo dois galhos livres */
     if(busy===0&&!brs.some(b=>b.birds.some(d=>d.fly))){const em=brs.filter(b=>!b.birds.length&&!b.leaving);if(em.length!==window.__psEm){window.__psEm=em.length;updBtns();}if(em.length>tune.passaros_galhos_livres_max){const rm=em.slice(tune.passaros_galhos_livres_max);brs=brs.filter(b=>!rm.includes(b));sel=null;undo=[];updBtns();}}
     if(!won&&level&&brs.every(b=>!b.birds.length||b.leaving)&&!brs.some(b=>b.leaving)&&busy===0){won=true;setTimeout(()=>{cheer();Fx.burst(fx,300,LH*.4,60);say('Parabéns! Todos os passarinhos estão juntos!',true);},300);
-      setTimeout(()=>{$('psText').textContent=`Fase ${level} completa!`;$('psOver').hidden=false;},1500);}
+      setTimeout(()=>{$('psText').textContent=hard?'Hardcore completo! 🔥':`Fase ${level} completa!`;$('psOver').hidden=false;},1500);}
   }
   function paintBg(){const key=cv.width+'x'+cv.height;if(bgKey===key&&bg)return;bgKey=key;bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const c=ctx600(bg);
     let g=c.createLinearGradient(0,0,0,LH);g.addColorStop(0,'#3aa6f5');g.addColorStop(.45,'#a8dcff');g.addColorStop(.6,'#d8f1ff');c.fillStyle=g;c.fillRect(0,0,600,LH);
@@ -5247,7 +5266,9 @@ const Passaros=(()=>{
     Fx.draw(c,fx);
   }
   function hitBranch(x,y){const G=geom();let best=-1,bd=1e9;brs.forEach((b,i)=>{if(b.leaving)return;const p=bpos(i);if((p.side&&x<300-40)||(!p.side&&x>300+40))return;const d=Math.abs(y-(p.y-40));if(d<G.rowH*.6&&d<bd){bd=d;best=i;}});return best;}
-  cv.addEventListener('pointerdown',e=>{audio();if(busy||won)return;const[x,y]=logical(cv,e);const i=hitBranch(x,y);if(i<0){sel=null;return;}
+  cv.addEventListener('pointerdown',e=>{audio();const[x,y]=logical(cv,e);const i=hitBranch(x,y);
+    if(i>=0&&secret(i))return;if(i<0)code=[];
+    if(busy||won)return;if(i<0){sel=null;return;}
     if(sel==null){if(!brs[i].birds.length||full(brs[i]))return;sel=i;chirp(2200,.08);return;}
     if(sel===i){sel=null;return;}
     const ok=move(sel,i);if(!ok){tone(200,0,.12,'triangle',.08);if(brs[i].birds.length&&brs[i].birds.length<CAP){sel=i;}else sel=null;}else sel=null;});
@@ -5255,11 +5276,11 @@ const Passaros=(()=>{
     const all=[];brs.forEach(b=>all.push(...b.birds));brs=s.map((arr,i)=>({birds:arr.map(sp=>{const k=all.findIndex(d=>d.sp===sp);const d=k>=0?all.splice(k,1)[0]:{sp,x:300,y:0,ph:0,bl:3};d.fly={t:0,sx:d.x,sy:d.y};return d;}),bx:null,by:null,leaving:0}));
     sel=null;busy=.5;updBtns();tone(520,0,.08,'triangle',.08);});
   $('psAdd').addEventListener('click',()=>{audio();if(busy||!extraN)return;if(brs.filter(b=>!b.birds.length&&!b.leaving).length>=2){say('Já tem dois galhos livres!');return;}extraN--;brs.push({birds:[],bx:null,by:null,leaving:0});updBtns();say('Mais um galho!');chirp(1600);});
-  $('psReset').addEventListener('click',()=>{audio();level--;newLevel();});
+  $('psReset').addEventListener('click',()=>{audio();if(hard){newLevel(true);return;}level--;newLevel();});
   $('psNext').addEventListener('click',()=>newLevel());
   function size(){LH=raceSize(cv,wrap);bgKey='';}
   let started=false;
-  return{active(v){if(v){size();if(!started){started=true;newLevel();}loop.start();}else loop.stop();},resize:size};
+  return{_s:()=>({brs,hard,hardTier,level,secret,get won(){return won}}),active(v){if(v){size();if(!started){started=true;newLevel();}loop.start();}else loop.stop();},resize:size};
 })();
 
 
