@@ -3369,32 +3369,45 @@ const Canos=(()=>{
     if(seen.has(x0+','+y0))return null;return dfs(x0,y0)?out:null;}
   const bits=m=>(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1);
   /* hardcore: a água sai por uma torneira e precisa encher 2 ou mais alvos, então o caminho se divide (canos em T) */
+  /* hardcore: a água sai por uma torneira e precisa encher 4 ou mais alvos, com saídas embaixo, nas laterais e em cima;
+     o caminho se divide com canos em T */
   function genHard(){const h=Math.min(hardTier-1,4);n=[8,9,9,10,10][h];const K=[4,4,5,5,5][h];
-    for(let tries=0;tries<200;tries++){
-      const cols=shuffle([...Array(n).keys()]),tg=[];for(const x of cols){if(tg.length<K&&tg.every(t=>Math.abs(t-x)>=2))tg.push(x);}
-      if(tg.length<K)continue;tg.sort((a,b)=>a-b);
-      const s0=Math.floor(Math.random()*n),main=tg[Math.floor(Math.random()*K)];
-      const others=tg.filter(t=>t!==main),blk=new Set(others.map(t=>t+','+(n-1)));
-      const p0=dfsPath(s0,0,main,n-1,blk,n+4,n*3);if(!p0)continue;
+    const ck=e=>e.x+','+e.y;
+    for(let tries=0;tries<300;tries++){
+      const s0=Math.floor(Math.random()*n),hs=(s0+.5)<n/2?1:-1;
+      /* em cima, longe da caixa d'água e do volante */
+      const topOk=x=>hs>0?(x<s0-2||x>s0+4):(x<s0-4||x>s0+2);
+      const R=[...Array(n-2).keys()].map(v=>v+1);
+      const slots={bottom:R.map(x=>({x,y:n-1,d:2})),left:R.map(y=>({x:0,y,d:3})),right:R.map(y=>({x:n-1,y,d:1})),top:R.filter(topOk).map(x=>({x,y:0,d:0}))};
+      if(!slots.top.length)continue;
+      const ex=[],along=e=>e.d===0||e.d===2?e.x:e.y;
+      const fits=e=>ex.every(o=>ck(o)!==ck(e)&&!(o.d===e.d&&Math.abs(along(o)-along(e))<2));
+      for(const k of ['bottom','left','right','top']){const c=shuffle(slots[k].slice()).find(fits);if(c)ex.push(c);}
+      const all=shuffle([...slots.bottom,...slots.left,...slots.right,...slots.top]);
+      for(const e of all){if(ex.length>=K)break;if(fits(e))ex.push(e);}
+      if(ex.length<K)continue;
+      const mi=Math.floor(Math.random()*K),main=ex[mi],others=ex.filter((e,q)=>q!==mi);
+      const blk=new Set(others.map(ck));
+      const p0=dfsPath(s0,0,main.x,main.y,blk,n+4,n*3);if(!p0)continue;
       const conn=new Map(),add=(x,y,d)=>{const k=x+','+y;conn.set(k,(conn.get(k)||0)|(1<<d));};
       const link=(pth)=>{for(let i=0;i+1<pth.length;i++){const d=side(pth[i],pth[i+1]);add(pth[i][0],pth[i][1],d);add(pth[i+1][0],pth[i+1][1],opp(d));}};
-      add(s0,0,0);link(p0);add(main,n-1,2);
+      add(s0,0,0);link(p0);add(main.x,main.y,main.d);
       let ok=true;
       for(const t of others){let done=false;
-        const tk=t+','+(n-1);
-        for(let k=0;k<60&&!done;k++){
+        for(let k=0;k<80&&!done;k++){
           const tree=[...conn.keys()].filter(key=>bits(conn.get(key))===2);if(!tree.length)break;
           const [bx,by]=tree[Math.floor(Math.random()*tree.length)].split(',').map(Number),m=conn.get(bx+','+by);
           const ds=shuffle([0,1,2,3].filter(d=>!(m&(1<<d))));
           for(const d of ds){const nx=bx+V[d][0],ny=by+V[d][1];if(nx<0||ny<0||nx>=n||ny>=n)continue;
-            const block=new Set([...conn.keys(),...others.filter(o=>o!==t).map(o=>o+','+(n-1))]);
-            const br=dfsPath(nx,ny,t,n-1,block,1,n*2);if(!br)continue;
-            add(bx,by,d);add(nx,ny,opp(d));link(br);add(t,n-1,2);done=true;break;}}
+            const block=new Set([...conn.keys(),...others.filter(o=>o!==t).map(ck)]);
+            const br=dfsPath(nx,ny,t.x,t.y,block,1,n*2);if(!br)continue;
+            add(bx,by,d);add(nx,ny,opp(d));link(br);add(t.x,t.y,t.d);done=true;break;}}
         if(!done){ok=false;break;}}
       if(!ok)continue;
-      sx=s0;tx=main;return{conn,tg};}
+      sx=s0;tx=main.x;return{conn,tg:ex};}
     return null;}
-  function setOuts(list){outs=list.map((x,i)=>({x,kind:TARGETS[(tgtI+i)%TARGETS.length],fill:0}));tgtI+=list.length;tgt=outs[0].kind;}
+  /* cada saída: célula (x,y) e lado d por onde a água sai da grade */
+  function setOuts(list){outs=list.map((e,i)=>{const o=typeof e==='number'?{x:e,y:n-1,d:2}:e;return{...o,k:o.x+','+o.y+','+o.d,kind:TARGETS[(tgtI+i)%TARGETS.length],fill:0};});tgtI+=list.length;tgt=outs[0].kind;}
   function newLevel(hardMode){
     timers.forEach(clearTimeout);timers=[];level=Math.max(0,Math.min(LV.length-1,memLevel));hard=!!hardMode;
     if(hard){const gh=genHard();if(gh){newHard(gh);return;}hard=false;}
@@ -3438,11 +3451,11 @@ const Canos=(()=>{
     while(q.length){const w=q.shift(),c=cells[w.y][w.x],m=mask(c),exits=[];
       for(let d=0;d<4;d++){if(d===w.from||!(m&(1<<d)))continue;exits.push(d);
         const nx=w.x+V[d][0],ny=w.y+V[d][1];
-        if(nx<0||ny<0||nx>=n||ny>=n){if(w.y===n-1&&d===2&&outs.some(o=>o.x===w.x))reach[w.x]=w.depth+1;else leaks.push({x:w.x,y:w.y,d,depth:w.depth+1});continue;}
+        if(nx<0||ny<0||nx>=n||ny>=n){const ok=w.x+','+w.y+','+d;if(outs.some(o=>o.k===ok))reach[ok]=w.depth+1;else leaks.push({x:w.x,y:w.y,d,depth:w.depth+1});continue;}
         const nm=mask(cells[ny][nx]);if(!(nm&(1<<opp(d)))){leaks.push({x:w.x,y:w.y,d,depth:w.depth+1});continue;}
         if(seen.has(nx+','+ny))continue;seen.set(nx+','+ny,1);q.push({x:nx,y:ny,from:opp(d),depth:w.depth+1});}
       wet.push({x:w.x,y:w.y,from:w.from,exits,depth:w.depth});maxD=Math.max(maxD,w.depth);}
-    if(outs.every(o=>reach[o.x]))reached=Math.max(...outs.map(o=>reach[o.x]));
+    if(outs.every(o=>reach[o.k]))reached=Math.max(...outs.map(o=>reach[o.k]));
     return{wet,leaks,reached,reach,maxD};}
   function openTap(){if(flow||won)return;audio();code={col:-1,cnt:0,t:0};const r=simulate();flow={...r,t:0,dur:.26,leaked:new Set()};
     tone(260,0,.3,'sine',.08);tone(330,.05,.3,'sine',.06);}
@@ -3454,7 +3467,7 @@ const Canos=(()=>{
     if(Math.floor(T)!==flow.last){flow.last=Math.floor(T);if(T<=flow.maxD+1)tone(420+Math.random()*120,0,.06,'sine',.05);}
     flow.leaks.forEach((l,i)=>{if(T>=l.depth){const[px,py]=edge(l.x,l.y,l.d);if(!flow.leaked.has(i)){flow.leaked.add(i);tone(180,0,.25,'triangle',.1);}
       if(Math.random()<dt*40)drops.push({x:px,y:py,vx:V[l.d][0]*120+(Math.random()-.5)*120,vy:V[l.d][1]*120-80-Math.random()*120,t:0});}});
-    if(flow.reached&&!flow.leaks.length)outs.forEach(o=>{if(T>=flow.reach[o.x])o.fill=Math.min(1,o.fill+dt*.7);});
+    if(flow.reached&&!flow.leaks.length)outs.forEach(o=>{if(T>=flow.reach[o.k])o.fill=Math.min(1,o.fill+dt*.7);});
     if(flow.reached&&!flow.leaks.length&&T>=flow.reached){tgtFill=Math.min(1,tgtFill+dt*.7);
       if(!won){won=true;stars++;$('cnStars').textContent='★ '+stars;const secs=(performance.now()-t0)/1000;
         /* cada fase vencida sobe um nível (canos aumentam); muitos erros descem um */
@@ -3468,12 +3481,12 @@ const Canos=(()=>{
     if(!won&&T>=end){const lk=flow.leaks[0];fails++;flow=null;
       say(lk&&lk.y<0?'A água não entrou! Gire o primeiro cano.':fails%2?'Vazou! Olhe onde a água escapou e gire o cano.':'Ainda vaza! Siga o caminho da água.',true);}}
   function layout(){const W=wrap.clientWidth,H=wrap.clientHeight;if(!W||!H)return;LH=600*Math.max(1.05,Math.min(1.8,H/W));fitBox(cv,wrap,600/LH);
-    CS=Math.min(560/n,(LH-270-200)/n);OX=(600-CS*n)/2;OY=270+Math.max(0,(LH-270-200-CS*n)/2);}
+    CS=Math.min((hard?400:560)/n,(LH-270-200)/n);OX=(600-CS*n)/2;OY=270+Math.max(0,(LH-270-200-CS*n)/2);}
   const cen=(x,y)=>[OX+(x+.5)*CS,OY+(y+.5)*CS];
   const edge=(x,y,d)=>{const[cx,cy]=cen(x,y);return[cx+V[d][0]*CS/2,cy+V[d][1]*CS/2];};
   const tpos=()=>outs.length?opos(outs[0]):[OX+(tx+.5)*CS,OY+n*CS+100];
-  const opos=o=>[OX+(o.x+.5)*CS,OY+n*CS+100];
-  const oscale=()=>outs.length>1?Math.min(1.2,CS*2/220):1.2;
+  const oscale=()=>outs.length>1?Math.min(.42,CS*2/220):1.2;
+  const opos=o=>{if(o.d===2&&outs.length===1)return[OX+(o.x+.5)*CS,OY+n*CS+100];const[ex,ey]=edge(o.x,o.y,o.d),off=26+(o.d%2?80:60)*oscale();return[ex+V[o.d][0]*off,ey+V[o.d][1]*off];};
   const hside=()=>cen(sx,0)[0]>300?-1:1;
   const tankX=()=>Math.max(70,Math.min(530,cen(sx,0)[0])); /* a caixa d'água nunca sai da tela */
   function pipe(c,m,w){/* cano desenhado na origem (centro da célula), sem giro */
@@ -3505,11 +3518,13 @@ const Canos=(()=>{
     if(!open&&!won){c.globalAlpha=.55+.45*Math.sin(t*5);c.fillStyle='#1b1340';c.font='800 20px "Lilita One","Baloo 2",system-ui,sans-serif';c.fillText('abrir',hx,y-44);c.globalAlpha=1;}
     if(open){c.strokeStyle='#339af0';c.lineWidth=CS*.12;c.lineCap='round';c.beginPath();c.moveTo(x,y-50);c.lineTo(x,y);c.stroke();}}
   function targets(c,t){outs.forEach(o=>target(c,t,o));}
-  function target(c,t,o){const[x0,y0]=opos(o),top=OY+n*CS,tgt=o.kind,sc=oscale(),hw=95*sc;
-    [['#1b1340',CS*.42],['#7f8c99',CS*.31],['#c3ccd6',CS*.17]].forEach(([col,w])=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();c.moveTo(x0,top);c.lineTo(x0,top+38);c.stroke();});
-    if(flow&&flow.reached&&!flow.leaks.length&&flow.t/flow.dur>=flow.reach[o.x]){c.strokeStyle='#339af0';c.lineWidth=CS*.12;c.lineCap='round';c.beginPath();c.moveTo(x0,top);c.lineTo(x0,top+50);c.stroke();
-      if(Math.random()<.3)drops.push({x:x0+(Math.random()-.5)*10,y:top+46,vx:(Math.random()-.5)*60,vy:60,t:.6});}
-    const f=o.fill,x=0,y=0;c.save();c.translate(Math.max(hw+8,Math.min(600-hw-8,x0)),y0+30);c.scale(sc,sc);
+  function target(c,t,o){const tgt=o.kind,sc=oscale(),[ex,ey]=edge(o.x,o.y,o.d),vx=V[o.d][0],vy=V[o.d][1];
+    const single=outs.length===1&&o.d===2,[x0,y0]=opos(o),top=OY+n*CS,hw=95*sc;
+    const stub=single?38:22;
+    [['#1b1340',CS*.42],['#7f8c99',CS*.31],['#c3ccd6',CS*.17]].forEach(([col,w])=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();c.moveTo(ex,ey);c.lineTo(ex+vx*stub,ey+vy*stub);c.stroke();});
+    if(flow&&flow.reached&&!flow.leaks.length&&flow.t/flow.dur>=flow.reach[o.k]){c.strokeStyle='#339af0';c.lineWidth=CS*.12;c.lineCap='round';c.beginPath();c.moveTo(ex,ey);c.lineTo(ex+vx*(stub+12),ey+vy*(stub+12));c.stroke();
+      if(Math.random()<.3)drops.push({x:ex+vx*(stub+8)+(Math.random()-.5)*10,y:ey+vy*(stub+8),vx:vx*60+(Math.random()-.5)*60,vy:vy*60+30,t:.6});}
+    const f=o.fill,x=0,y=0;c.save();if(single)c.translate(Math.max(hw+8,Math.min(600-hw-8,x0)),y0+30);else c.translate(x0,y0+20*sc);c.scale(sc,sc);
     if(tgt==='flor'){/* vaso: a terra molha, a flor levanta e abre */
       const up=f,hx=x+16+(1-up)*34,hy=-104+(1-up)*52;
       c.strokeStyle='#2b8a3e';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(x+12,y);c.quadraticCurveTo(x+12+(1-up)*10,-60,hx,hy);c.stroke();
