@@ -790,6 +790,7 @@ canvas.main,#frame,#bStage,#blStage{box-shadow:0 0 0 4px var(--ol),0 9px 0 var(-
     <button class="wbtn" id="psReset" aria-label="Recomeçar a fase"><svg viewBox="0 0 32 32"><path d="M25 12a10 10 0 1 0 1 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M27 4v9h-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Recomeçar</button>
   </div>
   <div class="over light" id="psOver" hidden><div class="card"><h2>Muito bem!</h2><p id="psText"></p><button class="big" id="psNext">Próxima fase ➜</button></div></div>
+  <div class="over light" id="psGo" hidden><div class="card"><h2>💥 Game over</h2><p>Sem saída! Nenhum passarinho tem para onde voar.</p><button class="big" id="psAgain">Tentar de novo ➜</button></div></div>
 </div>
 
 <script src="config.js"></script>
@@ -5182,7 +5183,7 @@ const Passaros=(()=>{
           const m=Math.min(g,CAP-d.length),ns=s.map(x=>x.slice());for(let q=0;q<m;q++)ns[j].push(ns[i].pop());if(dfs(ns))return true;}}return false;}
     return dfs(b);}
   function newLevel(hardMode){
-    hard=!!hardMode;if(!hard)level++;won=false;$('psLevel').textContent=hard?'🔥 '+hardTier:'Fase '+level;$('psOver').hidden=true;
+    hard=!!hardMode;if(!hard)level++;won=false;stuckKey='';$('psLevel').textContent=hard?'🔥 '+hardTier:'Fase '+level;$('psOver').hidden=true;$('psGo').hidden=true;
     const kN=Math.min(tune.passaros_cores_max,tune.passaros_cores_inicio-1+Math.max(1,level));
     if(hard){newHard(Math.min(BIRDS.length,kN*3+2*(hardTier-1)));return;}
     const k=kN;
@@ -5198,8 +5199,8 @@ const Passaros=(()=>{
     /* começa com 1 galho vazio (se não houver solução, usa 2) */
     let arr,ok=false;for(let tries=0;tries<400&&!ok;tries++){const pool=shuffle(species.flatMap(s=>[s,s,s,s]));arr=[];for(let i=0;i<k;i++)arr.push(pool.slice(i*CAP,i*CAP+CAP));for(let e=0;e<tune.passaros_galhos_livres_inicio;e++)arr.push([]);
       if(arr.some(x=>x.length===CAP&&x.every(v=>v===x[0])))continue;if(solvable(arr))ok=true;}
-    if(!ok){for(let tries=0;tries<200;tries++){const pool=shuffle(species.flatMap(s=>[s,s,s,s]));arr=[];for(let i=0;i<k;i++)arr.push(pool.slice(i*CAP,i*CAP+CAP));arr.push([],[]);
-      if(arr.some(x=>x.length===CAP&&x.every(v=>v===x[0])))continue;if(solvable(arr))break;}}
+    if(!ok){for(let tries=0;tries<400&&!ok;tries++){const pool=shuffle(species.flatMap(s=>[s,s,s,s]));arr=[];for(let i=0;i<k;i++)arr.push(pool.slice(i*CAP,i*CAP+CAP));arr.push([],[]);
+      if(arr.some(x=>x.length===CAP&&x.every(v=>v===x[0])))continue;if(solvable(arr))ok=true;}}
     brs=arr.map((x,i)=>({birds:x.map(sp=>({sp,x:i%2?700:-100,y:200,fly:null,ph:Math.random()*6,bl:Math.random()*4})),bx:null,by:null,out:0,leaving:0}));
     sel=null;busy=0;undo=[];undoN=5;extraN=1;updBtns();layout(true);
     say(level===1?'Toque num galho e depois em outro para levar os passarinhos. Junte quatro da mesma cor!':`Fase ${level}!`,true);
@@ -5207,8 +5208,9 @@ const Passaros=(()=>{
   /* hardcore: o triplo de cores (pode repetir o formato do passarinho em outra cor), 2 galhos vazios para ter solução */
   function newHard(k){
     const species=shuffle(BIRDS.map((b,i)=>i)).slice(0,k);let arr;
-    for(let tries=0;tries<30;tries++){const pool=shuffle(species.flatMap(s=>[s,s,s,s]));arr=[];for(let i=0;i<k;i++)arr.push(pool.slice(i*CAP,i*CAP+CAP));arr.push([],[]);
-      if(arr.some(x=>x.length===CAP&&x.every(v=>v===x[0])))continue;if(solvable(arr))break;}
+    for(let tries=0;tries<150;tries++){const pool=shuffle(species.flatMap(s=>[s,s,s,s]));const cand=[];for(let i=0;i<k;i++)cand.push(pool.slice(i*CAP,i*CAP+CAP));cand.push([],[]);
+      if(cand.some(x=>x.length===CAP&&x.every(v=>v===x[0])))continue;arr=cand;if(solvable(cand))break;arr=null;}
+    if(!arr){k--;if(k>=4)return newHard(k);}
     brs=arr.map((x,i)=>({birds:x.map(sp=>({sp,x:i%2?700:-100,y:200,fly:null,ph:Math.random()*6,bl:Math.random()*4})),bx:null,by:null,out:0,leaving:0}));
     sel=null;busy=0;undo=[];undoN=0;extraN=0;updBtns();layout(true);
     [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.12,'square',.07));
@@ -5217,6 +5219,20 @@ const Passaros=(()=>{
   function secret(i){const now=performance.now();if(now-codeT>10000)code=[];codeT=now;
     code.push(i);while(code.length&&CODE.slice(0,code.length).some((v,q)=>v!==code[q]))code.shift();
     if(code.length===CODE.length){code=[];hardTier++;newLevel(true);return true;}return false;}
+  /* existe alguma jogada? (galho com espaço cuja ponta é da mesma espécie, ou galho vazio) */
+  function hasMove(){const live=brs.filter(b=>!b.leaving);
+    for(const A of live){if(!A.birds.length||full(A))continue;const top=A.birds[A.birds.length-1].sp;
+      for(const D of live){if(D===A||D.birds.length>=CAP)continue;if(!D.birds.length||D.birds[D.birds.length-1].sp===top)return true;}}
+    return false;}
+  let stuckKey='';
+  function checkStuck(){if(won||!level&&!hard)return;const key=snapshot().map(x=>x.join(',')).join('|');if(key===stuckKey)return;stuckKey=key;
+    if(brs.every(b=>!b.birds.length||b.leaving)||hasMove())return;
+    const canUndo=undoN>0&&undo.length>0,canAdd=extraN>0&&brs.filter(b=>!b.birds.length&&!b.leaving).length<2;
+    if(canUndo||canAdd){say(canUndo?'Sem saída! Use o botão Voltar.':'Sem saída! Use o botão Galho.',true);return;}
+    gameOver();}
+  function gameOver(){won=true;sel=null;tone(220,0,.25,'sawtooth',.09);tone(160,.2,.35,'sawtooth',.09);
+    say(hard?'Game over! Não tem mais saída no hardcore.':'Não tem mais saída! Vamos tentar de novo?',true);
+    setTimeout(()=>{$('psGo').hidden=false;},900);}
   function updBtns(){$('psUndoN').textContent=undoN;$('psUndo').disabled=!undoN||!undo.length;$('psAddN').textContent=extraN;$('psAdd').disabled=!extraN||brs.filter(b=>!b.birds.length&&!b.leaving).length>=2;}
   function geom(){const n=brs.length,rows=Math.max(3,Math.ceil(n/2)),top=LH*(hard?.15:.1),bot=LH*.95,rowH=(bot-top)/rows,L=600*.5;
     const sz=Math.min((L-44)/CAP/78,rowH/(hard?175:140),1.25);return{rows,top,rowH,L,sz};}
@@ -5247,6 +5263,7 @@ const Passaros=(()=>{
     const before=brs.length;brs=brs.filter(b=>!(b.leaving>1.6));if(brs.length!==before){if(sel!=null)sel=null;}
     /* no máximo dois galhos livres */
     if(busy===0&&!brs.some(b=>b.birds.some(d=>d.fly))){const em=brs.filter(b=>!b.birds.length&&!b.leaving);if(em.length!==window.__psEm){window.__psEm=em.length;updBtns();}if(em.length>tune.passaros_galhos_livres_max){const rm=em.slice(tune.passaros_galhos_livres_max);brs=brs.filter(b=>!rm.includes(b));sel=null;undo=[];updBtns();}}
+    if(!won&&busy===0&&!brs.some(b=>b.leaving||b.birds.some(d=>d.fly)))checkStuck();
     if(!won&&level&&brs.every(b=>!b.birds.length||b.leaving)&&!brs.some(b=>b.leaving)&&busy===0){won=true;setTimeout(()=>{cheer();Fx.burst(fx,300,LH*.4,60);say('Parabéns! Todos os passarinhos estão juntos!',true);},300);
       setTimeout(()=>{$('psText').textContent=hard?'Hardcore completo! 🔥':`Fase ${level} completa!`;$('psOver').hidden=false;},1500);}
   }
@@ -5294,9 +5311,10 @@ const Passaros=(()=>{
   $('psAdd').addEventListener('click',()=>{audio();if(busy||!extraN)return;if(brs.filter(b=>!b.birds.length&&!b.leaving).length>=2){say('Já tem dois galhos livres!');return;}extraN--;brs.push({birds:[],bx:null,by:null,leaving:0});updBtns();say('Mais um galho!');chirp(1600);});
   $('psReset').addEventListener('click',()=>{audio();if(hard){newLevel(true);return;}level--;newLevel();});
   $('psNext').addEventListener('click',()=>newLevel());
+  $('psAgain').addEventListener('click',()=>{audio();if(hard){newLevel(true);return;}level--;newLevel();});
   function size(){LH=raceSize(cv,wrap);bgKey='';}
   let started=false;
-  return{_s:()=>({brs,hard,hardTier,level,secret,get won(){return won}}),active(v){if(v){size();if(!started){started=true;newLevel();}else if(hard){level--;newLevel();}loop.start();}else{loop.stop();hardTier=0;code=[];}},resize:size};
+  return{_s:()=>({brs,hard,hardTier,level,secret,hasMove,setBrs:a=>{brs=a.map(x=>({birds:x.map(sp=>({sp,x:300,y:300,fly:null,ph:0,bl:3})),bx:null,by:null,leaving:0}));stuckKey='';undo=[];updBtns();},get won(){return won}}),active(v){if(v){size();if(!started){started=true;newLevel();}else if(hard){level--;newLevel();}loop.start();}else{loop.stop();hardTier=0;code=[];}},resize:size};
 })();
 
 
