@@ -3574,7 +3574,8 @@ const Canos=(()=>{
   $('cnReset').addEventListener('click',()=>{audio();if(flow&&!won)return;newLevel();});
   let started=false;
   return{_setLv:v=>{memLevel=v;},_lv:()=>memLevel,_s:()=>({cells,path,sx,tx,n,simulate,mask,openTap,outs,hard,hardTier,secret,get flow(){return flow},get won(){return won},level}),
-    active(v){if(v){layout();if(!started){started=true;newLevel();}loop.start();}else loop.stop();},resize:layout};
+    /* sair do jogo no meio do hardcore perde a rodada: ao voltar é a fase normal da criança */
+    active(v){if(v){layout();if(!started||hard){started=true;newLevel();}loop.start();}else{loop.stop();hardTier=0;code={col:-1,cnt:0,t:0};}},resize:layout};
 })();
 
 /* =================== CORTAR FRUTAS ===================
@@ -5280,7 +5281,7 @@ const Passaros=(()=>{
   $('psNext').addEventListener('click',()=>newLevel());
   function size(){LH=raceSize(cv,wrap);bgKey='';}
   let started=false;
-  return{_s:()=>({brs,hard,hardTier,level,secret,get won(){return won}}),active(v){if(v){size();if(!started){started=true;newLevel();}loop.start();}else loop.stop();},resize:size};
+  return{_s:()=>({brs,hard,hardTier,level,secret,get won(){return won}}),active(v){if(v){size();if(!started){started=true;newLevel();}else if(hard){level--;newLevel();}loop.start();}else{loop.stop();hardTier=0;code=[];}},resize:size};
 })();
 
 
